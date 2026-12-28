@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.vertente
+*.mca
+level.dat
+session.lock
+*.log
+.env
+.env.*
