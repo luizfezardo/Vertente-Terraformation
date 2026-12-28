@@ -34,6 +34,8 @@ As capturas são da aplicação desktop 0.3, não imagens renderizadas no Minecr
 
 ### Documentação e desenvolvimento
 
+- [Histórico de atualizações e imagens](CHANGELOG.md)
+
 - [Manual](src/Manual.md)
 - [STATUS.md: alterações, testes e limitações](src/STATUS.md)
 - [Arquitetura e compilação](src/README.md)
@@ -46,4 +48,5 @@ Para desenvolver, instale o SDK .NET 10 e abra `src/Vertente.sln`, ou execute `c
 **Validação:** a versão 0.3 passou por leitura estrutural dos mundos exportados. A abertura no cliente Minecraft Java 1.20.1 ainda não foi validada; o ensaio com servidor foi interrompido pela exigência de aceite da EULA. Consulte o STATUS.md para os detalhes.
 
 As referências externas foram estudadas como inspiração, sem incorporar o código ou os dados do Terra. Não há licença de reutilização do código próprio definida neste repositório.
+
 
