@@ -9,6 +9,23 @@ Editor de mundos procedurais para **Minecraft Java 1.20.1**, desenvolvido em C# 
 - Geração regional por seed e correções da suavização do relevo.
 - Salvamento de projetos e exportação nativa Anvil/NBT, sem mods.
 
+
+## Galeria
+
+**Editor de terreno em 2D** — projeto de demonstração Nascentes, com a ferramenta de rios selecionada.
+
+![Editor 2D da Vertente Studio 0.3](docs/imagens/editor-2d.png)
+
+**Visualização isométrica 3D** — prévia do relevo e da hidrografia dentro do programa.
+
+![Vista isométrica 3D](docs/imagens/editor-3d.png)
+
+**Menu inicial** — escolha das dimensões, tipo de mundo e seed antes de entrar no editor.
+
+![Menu inicial](docs/imagens/menu-inicial.png)
+
+As capturas são da aplicação desktop 0.3, não imagens renderizadas no Minecraft.
+
 ### Downloads para Windows
 
 - [Instalador MSI](downloads/Vertente-0.3-x64.msi)
@@ -29,3 +46,4 @@ Para desenvolver, instale o SDK .NET 10 e abra `src/Vertente.sln`, ou execute `c
 **Validação:** a versão 0.3 passou por leitura estrutural dos mundos exportados. A abertura no cliente Minecraft Java 1.20.1 ainda não foi validada; o ensaio com servidor foi interrompido pela exigência de aceite da EULA. Consulte o STATUS.md para os detalhes.
 
 As referências externas foram estudadas como inspiração, sem incorporar o código ou os dados do Terra. Não há licença de reutilização do código próprio definida neste repositório.
+
