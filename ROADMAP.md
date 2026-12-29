@@ -19,6 +19,8 @@ Versão atual: [0.6](https://github.com/luizfezardo/Vertente-Terraformation/rele
 
 ## Pendências de validação
 
+[Acompanhar os ensaios pendentes](https://github.com/luizfezardo/Vertente-Terraformation/issues/3).
+
 - [ ] Confirmar a abertura do exemplo Cruzamento, a ponte e a alteração final de metadados DragonFight no cliente Java 1.20.1.
 - [ ] Testar fluidos e interações entre traçados sobrepostos, vista 3D de mapas grandes, projetos densamente editados e exploração de bordas e interior no jogo.
 - [ ] Testar a instalação e atualização real do MSI.
