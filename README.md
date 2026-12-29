@@ -16,7 +16,7 @@ Versão 0.5:
 
 A versão pública 0.5 corresponde à compilação interna 0.6.0. Os binários mantêm a identificação original.
 
-[Histórico de versões e downloads antigos](docs/versoes/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[Releases](https://github.com/luizfezardo/Vertente-Terraformation/releases) · [Histórico de versões e downloads antigos](docs/versoes/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## Recursos
 
