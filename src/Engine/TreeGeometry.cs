@@ -65,12 +65,14 @@ public sealed class BranchingTree : ITreeGenerator
         int firstTier = Max(1, h - (int)(s.Height * .72));
         for (int k = 0; k < s.Branches; k++)
         {
-            double angle = turn + k * 2.39996 + rnd.NextDouble() * .45;
+            double angle = turn + k * 2.39996 + rnd.NextDouble() * .54;
             var p = spine[Clamp((int)Round(h * (.4 + .54 * (k + rnd.NextDouble()) / s.Branches)), 1, h)];
             if (conifer) p = spine[Clamp((int)Round(firstTier + (h - firstTier) * .88 * (k + rnd.NextDouble()) / s.Branches), 1, h)];
             double len = s.Length * (.72 + .58 * rnd.NextDouble()) * vigor * (s.Shape == CrownShape.Cone ? Max(.35, 1.65 - 1.3 * p.Y / h) : 1);
             if (conifer) len = Min(len, Max(.6, s.Crown * .47 * vigor * (1 - (p.Y - firstTier) / (double)Max(1, h - firstTier))));
-            var tip = Line(p, Offset(p, angle, len, conifer ? 0 : rnd.Next(0, Max(2, (int)len))), branches);
+            var end = Offset(p, angle, len, conifer ? 0 : rnd.Next(0, Max(2, (int)len)));
+            var joint = len >= 3 && !conifer ? Line(p, Offset(p, angle + .32 * Sin(turn + k), len * .53, Max(0, (end.Y - p.Y) / 3)), branches) : p;
+            var tip = Line(joint, end, branches);
             tips.Add(tip); for (int f = 0; f < s.Forks; f++) tips.Add(Line(tip, Offset(tip, angle + (f % 2 == 0 ? 1 : -1) * (.5 + rnd.NextDouble()), Max(1, len * .5), conifer ? rnd.Next(-1, 1) : rnd.Next(0, 3)), branches));
         }
         if (!dead && s.Density > 0)
@@ -100,7 +102,8 @@ public sealed class BranchingTree : ITreeGenerator
                 else r *= .86 + .09 * Sin(turn + 4 * t);
                 for (int a = -(int)Ceiling(r); a <= Ceiling(r); a++) for (int b = -(int)Ceiling(r); b <= Ceiling(r); b++)
                 {
-                    double d = Sqrt(a * a + b * b);
+                    double drift = s.Jitter * .01 * rad * .28 * Sin(PI * t);
+                    double d = Sqrt(Pow(a - drift * Cos(turn), 2) + Pow(b - drift * Sin(turn), 2));
                     if (d > r * (1 + .16 * Sin(Atan2(a, b) * 3 + turn + t * 2) + .12 * Cos(Atan2(a, b) * 5 - turn)) * (1 + (rnd.NextDouble() - .5) * s.Jitter * .009) || rnd.Next(100) >= s.Density) continue;
                     Voxel v = new(center.X + a, y, center.Z + b);
                     blocks.TryAdd(v, leaves.Pick(rnd));
@@ -134,5 +137,6 @@ public sealed class BranchingTree : ITreeGenerator
         if (connected.Count < map.Count) foreach (var v in map.Keys.ToArray()) if (!connected.Contains(v)) map.Remove(v);
     }
 }
+
 
 

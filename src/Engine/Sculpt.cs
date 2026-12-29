@@ -23,6 +23,7 @@ public partial class World
     {
         var s = points[0]; bool smooth = s.Tool == "Suavizar", lake = s.Tool == "Lago";
         var cfg = s.WaterSettings ?? new Hydro(Clamp(s.Power / 10, 1, 12));
+        if (!smooth && cfg.Adapt && !cfg.Underground) { ApplyWater(points, cfg); return; }
         int radius = Clamp(s.Radius, 1, 180), bank = smooth ? 0 : Clamp(cfg.Bank, 1, 64), reach = radius + bank;
         int lo = Max(Vertical.MinGround, s.Min), hi = Min(Vertical.MaxGround, s.Max);
         if (lo >= hi) return;
@@ -115,6 +116,7 @@ public partial class World
         }
     }
 }
+
 
 
 

@@ -8,6 +8,7 @@ static class Study
     public static void Run(string path)
     {
         Directory.CreateDirectory(path);
+
         using var report = new StreamWriter(Path.Combine(path, "medidas.csv")); report.AutoFlush = true;
         report.WriteLine("mapa;seed;variante;ms;planos;centros;linhas16;maxReta;diagonalNO;rio;agua;arvores;biomas");
         foreach (string kind in new[] { "Medieval", "Continente", "Ilha" }) foreach (int seed in new[] { 78231, 934, 2026 }) foreach (int mode in new[] { 0, 3 })
@@ -42,6 +43,8 @@ static class Study
         }
     }
 }
+
+
 
 
 

@@ -29,10 +29,12 @@ public class Nbt : MemoryStream
             L(word);
         }
     }
+    [ThreadStatic] static int[]? blockIndices, biomeIndices;
+    public void Air() { Begin("block_states"); List("palette", 1); Str("Name", "minecraft:air"); End(); End(); }
     public void Palette(string key, string[] cells, bool biome = false)
     {
-        var ids = new Dictionary<string, int>(); var indices = new int[cells.Length];
-        for (int j = 0; j < cells.Length; j++) { var s = cells[j]; if (!ids.TryGetValue(s, out int v)) ids.Add(s, v = ids.Count); indices[j] = v; }
+        var ids = new Dictionary<string, int>(); var indices = biome ? (biomeIndices ??= new int[64]) : (blockIndices ??= new int[4096]);
+        for (int j = 0; j < cells.Length; j++) { var s = cells[j]; if (j > 0 && ReferenceEquals(s, cells[j - 1])) { indices[j] = indices[j - 1]; continue; } if (!ids.TryGetValue(s, out int v)) ids.Add(s, v = ids.Count); indices[j] = v; }
         Begin(key); List("palette", ids.Count, (byte)(biome ? 8 : 10));
         foreach (var s in ids.Keys)
         {
@@ -46,5 +48,6 @@ public class Nbt : MemoryStream
         End();
     }
 }
+
 
 

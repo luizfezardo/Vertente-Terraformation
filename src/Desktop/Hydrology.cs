@@ -25,9 +25,10 @@ partial class Studio
     }
     Hydro? HydrologySettings() => tool switch
     {
-        "Rio" => new((int)riverDepth.Value, (int)riverBank.Value, (int)riverSlope.Value, localLevel.Checked ? null : (int)lakeLevel.Value - 1, bed.Text, shore.Text, riverBed, riverShore, localLevel.Checked, buried.Checked),
-        "Lago" => new((int)lakeDepth.Value, (int)lakeBank.Value, (int)lakeSlope.Value, localLevel.Checked ? null : (int)lakeLevel.Value - 1, bed.Text, shore.Text, lakeBed, lakeShore, localLevel.Checked, buried.Checked),
+        "Rio" => new((int)riverDepth.Value, (int)riverBank.Value, (int)riverSlope.Value, localLevel.Checked ? null : (int)lakeLevel.Value - 1, bed.Text, shore.Text, riverBed, riverShore, localLevel.Checked, buried.Checked, true),
+        "Lago" => new((int)lakeDepth.Value, (int)lakeBank.Value, (int)lakeSlope.Value, localLevel.Checked ? null : (int)lakeLevel.Value - 1, bed.Text, shore.Text, lakeBed, lakeShore, localLevel.Checked, buried.Checked, true),
         _ => null
     };
 }
+
 

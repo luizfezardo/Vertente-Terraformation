@@ -1,7 +1,7 @@
 namespace Vertente;
 
 public record Stroke(string Tool, int X, int Z, int Radius, int Power, string Material, int Min, int Max, int Depth = 0, int Size = 5, string Host = "*", bool Square = false, int[]? Area = null, int MaxDepth = 383, int Pass = 0, int Soft = 33, Hydro? WaterSettings = null, int Preserve = 75, string? ForestData = null, Blend? RoadMix = null);
-public record Hydro(int Depth = 4, int Bank = 6, int Slope = 50, int? Level = null, string Bed = "gravel", string Shore = "sand", Blend? BedMix = null, Blend? BankMix = null, bool Global = false, bool Underground = false);
+public record Hydro(int Depth = 4, int Bank = 6, int Slope = 50, int? Level = null, string Bed = "gravel", string Shore = "sand", Blend? BedMix = null, Blend? BankMix = null, bool Global = false, bool Underground = false, bool Adapt = false);
 public static class Vertical { public const int Bottom = -64, Top = 319, MinGround = -60, MaxGround = 295; public static int Surface(Cell c) => Math.Max(c.H, c.Water); }
 public partial class Project
 {
@@ -50,7 +50,7 @@ public struct Cell
 {
     public float Elevation, Continent; public int? TunnelTop, TunnelBottom; public string? Lining; public bool Edited; public int? BeforeWater; public int H, Water, Heat, Wet, Flow, Trees;
     public string Biome, Top;
-    public bool Road, River;
+    public bool Road, River, TransitionOnly;
     public Stroke? Ore, Plant;
     public float Weight; public Deposit? Deposits;
 }
@@ -61,6 +61,8 @@ public interface IWorld
     string Block(int x, int y, int z);
 }
 public interface IExporter { void Save(IWorld w, string path, IProgress<int>? progress = null, CancellationToken token = default); }
+
+
 
 
 

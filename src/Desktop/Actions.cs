@@ -49,7 +49,7 @@ partial class Studio
         catch (Exception e) { if (atlas.W != null) { history.Set(atlas.W.P); pending = P; SyncLayers(); settings = P.Copy(); grid.SelectedObject = settings; } status.Text = e.Message; if (e is not OperationCanceledException) Error(e); }
         finally { Busy(false); atlas.Focus(); }
     }
-    void PaintStroke()
+    async void PaintStroke()
     {
         if (low.Value > high.Value) { status.Text = "Y mínimo deve ser menor ou igual ao máximo."; return; }
         var p = P.Copy(); var area = atlas.Selection.Count >= 3 ? atlas.Selection.SelectMany(pt => new[] { pt.X, pt.Y }).ToArray() : null;
@@ -71,14 +71,7 @@ partial class Studio
         }
         if (p.Strokes.Count != P.Strokes.Count)
         {
-            if (tool is "Lago" or "Rio" && !buried.Checked && atlas.W != null)
-            {
-                var first = p.Strokes[P.Strokes.Count]; var cell = atlas.W.At(first.X, first.Z);
-                if (Math.Abs((cell.BeforeWater ?? cell.H) - (localLevel.Checked ? P.Sea : (int)lakeLevel.Value - 1)) > Math.Min(6, (double)(tool == "Lago" ? lakeBank.Value * lakeSlope.Value : riverBank.Value * riverSlope.Value) / 100))
-                {
-                    status.Text = "Nível incompatível com o primeiro ponto. Aproxime o plano do Y do terreno + 1 ou escolha água subterrânea."; return;
-                }
-            }
+            if (tool is "Lago" or "Rio" && atlas.W is World current && !await PreviewWater(current, p.Strokes.Skip(P.Strokes.Count).ToArray())) return;
             Change(p);
         }
     }
@@ -106,13 +99,29 @@ partial class Studio
         Busy(true); status.Text = "Exportando   •   Esc cancela";
         try
         {
-            var token = cancel!.Token; var progress = new Progress<int>(v => status.Text = $"Exportando   {v}%    •    Esc cancela");
+            var token = cancel!.Token; var progress = new Progress<int>(v => status.Text = $"{(zip && v == 100 ? "Compactando" : "Exportando")}   {v}%    •    Esc cancela");
             var w = atlas.W;
             await Task.Run(() =>
             {
                 string dir = zip ? Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), Path.GetFileNameWithoutExtension(target)) : target;
                 new Java1201().Save(w, dir, progress, token);
-                if (zip) { try { ZipFile.CreateFromDirectory(dir, target, CompressionLevel.Fastest, true); } finally { Directory.Delete(dir, true); } }
+                if (zip)
+                {
+                    string partialZip = target + "." + Guid.NewGuid() + ".tmp";
+                    try
+                    {
+                        using (var output = ZipFile.Open(partialZip, ZipArchiveMode.Create))
+                        {
+                            foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+                            {
+                                token.ThrowIfCancellationRequested();
+                                output.CreateEntryFromFile(file, Path.GetRelativePath(Path.GetDirectoryName(dir)!, file).Replace('\\', '/'), CompressionLevel.Fastest);
+                            }
+                        }
+                        token.ThrowIfCancellationRequested(); File.Move(partialZip, target);
+                    }
+                    finally { if (File.Exists(partialZip)) File.Delete(partialZip); Directory.Delete(dir, true); }
+                }
             });
             status.Text = "Exportado em " + target;
         }
@@ -126,12 +135,15 @@ static class Entry
     [STAThread]
     static void Main(string[] args)
     {
-        ApplicationConfiguration.Initialize(); if (args.Length == 2 && args[0] == "--study") { Study.Run(args[1]); return; }
+        ApplicationConfiguration.Initialize(); if (args.Length == 2 && args[0] == "--survey") { Directory.CreateDirectory(args[1]); Survey.Run(args[1]); return; }
+        if (args.Length == 2 && args[0] == "--study") { Study.Run(args[1]); return; }
         using Studio window = new();
         if (args.Length == 2 && args[0] == "--smoke") { try { window.Smoke(args[1]); } catch (Exception ex) { File.WriteAllText(Path.Combine(args[1], "smoke-error.txt"), ex.ToString()); Environment.ExitCode = 1; } return; }
         Application.Run(window);
     }
 }
+
+
 
 
 

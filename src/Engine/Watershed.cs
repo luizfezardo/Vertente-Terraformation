@@ -36,16 +36,33 @@ public partial class World
         }
         for (int k = n - 1; k >= 0; k--) { int i = order[k]; if (parent[i] >= 0) Map[parent[i]].Flow += Map[i].Flow; }
         bool relief = Map.Any(c => c.Elevation != Map[0].Elevation);
+        var cfg = P.Nature;
+        double exposure(int h) => Max(0, h - P.Sea - Clamp(cfg.AcimaDoMar, 0, 300)) * Clamp(cfg.AtenuacaoAltitude, 0, 100) / 1000d;
         var centers = new bool[n]; var bed = new int[n]; var water = new int[n];
         for (int i = 0; i < n; i++)
         {
             bed[i] = Map[i].H; water[i] = level[i] > bed[i] ? level[i] : -65;
-            centers[i] = relief && P.Flow > 0 && Map[i].Flow >= P.Flow && level[i] > P.Sea && bed[i] >= level[i];
+            double altitude = exposure(level[i]);
+            if (altitude > 0 && water[i] > bed[i])
+            {
+                int cap = Clamp(cfg.ProfundidadeLagoAlto, 0, 20);
+                int lowered = level[i] - (int)Ceiling(altitude * 2.5);
+                water[i] = cap == 0 || lowered <= bed[i] ? -65 : lowered;
+                if (water[i] > bed[i]) bed[i] = Max(bed[i], lowered - cap);
+            }
+            if (!relief || P.Flow <= 0 || Map[i].Flow < P.Flow || level[i] <= P.Sea || bed[i] < level[i]) continue;
+            int x = i % N - N / 2, z = i / N - N / 2;
+            double gradient = Abs(At(x + 2, z).Elevation - At(x - 2, z).Elevation) + Abs(At(x, z + 2).Elevation - At(x, z - 2).Elevation);
+            double basin = (At(x + 8, z).Elevation + At(x - 8, z).Elevation + At(x, z + 8).Elevation + At(x, z - 8).Elevation) * .25 - Map[i].Elevation;
+            double slope = Clamp(cfg.PenalidadeDeclive, 0, 100) * .01 * Max(0, gradient * .25 - .4);
+            double threshold = P.Flow * (1 + altitude * altitude * 3 + Min(1, altitude) * (slope + Max(0, -basin)));
+            centers[i] = Map[i].Flow >= threshold;
         }
         for (int i = 0; i < n; i++)
         {
             if (!centers[i]) continue;
             int r = Clamp((int)Round(Sqrt(Map[i].Flow / (double)P.Flow) * Clamp(P.Nature.LarguraFluvial, 25, 240) * .0055), 1, 5);
+            if (exposure(level[i]) > 0) r = Min(r, exposure(level[i]) > .75 ? 1 : 2);
             for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++)
             {
                 int d2 = dz * dz + dx * dx;
@@ -64,6 +81,7 @@ public partial class World
         if (Trace) { Route = parent; Fill = level; Channels = centers; }
     }
 }
+
 
 
 

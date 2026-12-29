@@ -41,7 +41,7 @@ public partial class World
         var standard = new ForestBrush { Spacing = 3, Cluster = 0, Clearings = 0, Moisture = 0 };
         var centers = new Dictionary<(int, int), List<(int X, int Z, int Gap)>>();
         int maxGap = 1;
-        bool Excluded(Cell v) => v.Road || v.River || v.BeforeWater != null || v.H < v.Water;
+        bool Excluded(Cell v) => v.Road || v.River || v.BeforeWater != null && !v.TransitionOnly || v.H < v.Water;
         for (int z = -N / 2; z < N / 2; z++) for (int x = -N / 2; x < N / 2; x++)
         {
             if (x == -N / 2) options.CancellationToken.ThrowIfCancellationRequested();
@@ -82,7 +82,7 @@ public partial class World
                 else if (defaults.TryGetValue(old.Material, out var selected)) species = selected;
             }
             int treeSeed = TreeKey(seed, x, z);
-            if (Advanced && brush.Mode == PlantMode.Automático) { species = species.Copy(); species.Branches = Max(3, species.Branches); species.Lean = 12; species.Min += 1; species.Max += 5; species.Crown += 2; species.Height += 2; species.Jitter = 48; species.Roots = 2; species.Dead = 2; if (species.Trunk == "spruce_log") { species.Height = 11; species.Branches = 7; species.Forks = 0; species.Length = 2; } }
+            if (Advanced && brush.Mode == PlantMode.Automático) { species = species.Copy(); species.Branches = Max(3, species.Branches); species.Lean = 12; species.Min += 1; species.Max += 5; species.Crown += 2; species.Height += 2; species.Jitter = 48; species.Roots = 2; species.Dead = 0; if (species.Trunk == "birch_log") { species.Crown = 5; species.Height = 8; species.Length = 2; } if (species.Trunk == "spruce_log") { species.Height = 11; species.Branches = 7; species.Forks = 0; species.Length = 2; } }
             var model = Generator.Generate(species, treeSeed); var map = model.Blocks;
             bool trimmed = false;
             foreach (var point in map.Keys.ToArray())
@@ -117,6 +117,8 @@ public partial class World
         }
     }
 }
+
+
 
 
 

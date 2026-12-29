@@ -8,6 +8,24 @@ partial class Studio
         var w = new World(Store.Load(Path.Combine(dir, "Serra-Demo.vertente"))).Generate();
         if (ore.Text != "iron_ore" || material.Text != "gravel") throw new InvalidOperationException("Combo"); history.Set(w.P); grid.SelectedObject = w.P; right.AutoScrollPosition = Point.Empty; atlas.W = w;
         ShowHome(dir);
+        var testWorld = new World(Store.Load(Path.Combine(dir, "Veredas.vertente"))).Generate();
+        var snapshot = testWorld.Flora.ToArray();
+        foreach (bool three in new[] { false, true })
+        {
+            var hashes = new HashSet<string>();
+            foreach (int filter in new[] { 7, 6, 5, 3, 0 })
+            {
+                using var testImage = Atlas.Raster(testWorld, (0, 0, false, three, 0), default, filter);
+                string file = Path.Combine(dir, $"Filtro-{(three ? 3 : 2)}D-{filter}.png"); testImage.Save(file);
+                hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))));
+            }
+            if (hashes.Count != 5 || !snapshot.SequenceEqual(testWorld.Flora)) throw new Exception("Filtros de prévia");
+        }
+        var testProject = new Project { N = 256, Relief = 0, Land = 34, Flow = 0, Trees = 0 };
+        var flat = new World(testProject).Generate();
+        var marks = Enumerable.Range(-40, 81).Select(i => new Stroke("Rio", i, (int)(12 * Math.Sin(i / 16d)), 9, 100, "clay", -64, 319, WaterSettings: new Hydro(5, 8, 65, Global: true, Adapt: true))).ToArray();
+        var plan = flat.PlanWater(marks, default);
+        using (var overlay = Atlas.Raster(flat, (0, 0, false, false, 0), default, 0, plan)) ConfirmWater(plan, overlay, Path.Combine(dir, "Margem.png"));
         var ticks = 0;
         using var heartbeat = new System.Windows.Forms.Timer { Interval = 15 };
         heartbeat.Tick += (_, _) => ticks++; heartbeat.Start();
@@ -40,6 +58,7 @@ partial class Studio
         }
     }
 }
+
 
 
 

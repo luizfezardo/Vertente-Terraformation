@@ -2,8 +2,9 @@ using static System.Math;
 namespace Vertente;
 
 public record Stage(string Id, string[] Requires, Action<World> Run);
-public partial class World : IWorld
+public partial class World : IColumnWorld
 {
+    public int ColumnTop(int x, int z) => Max(Vertical.Surface(At(x, z)), Canopy[Index(x, z)]);
     public Project P { get; }
     public int N => P.N;
     public Cell[] Map;
@@ -49,22 +50,40 @@ public partial class World : IWorld
         a = (a ^ (a >> 30)) * 0xbf58476d1ce4e5b9UL; a = (a ^ (a >> 27)) * 0x94d049bb133111ebUL; return (uint)(a ^ (a >> 31));
     }
     static double Mix(double a, double b, double t) => a + (b - a) * t * t * (3 - 2 * t);
+    struct Sample { public bool Valid; public long Seed; public double X, Z, Low, High; public int K; }
+    [ThreadStatic] static Sample[]? columnSamples;
     double Noise(double x, double z, int salt, double y = 0)
     {
         int i = (int)Floor(x), j = (int)Floor(z), k = (int)Floor(y); double u = x - i, v = z - j;
         double H(int a, int b, int c) => Hash(P.Seed + salt, a, b, c) / 2147483648.0 - 1;
         double Slice(int c) => Mix(Mix(H(i, j, c), H(i + 1, j, c), u), Mix(H(i, j + 1, c), H(i + 1, j + 1, c), u), v);
+        if (salt is 703 or 704 or 752 or 775 or 796)
+        {
+            ref var cache = ref (columnSamples ??= new Sample[128])[salt - 700];
+            if (!cache.Valid || cache.X != x || cache.Z != z || cache.K != k || cache.Seed != P.Seed)
+            {
+                cache = new() { Valid = true, Seed = P.Seed, X = x, Z = z, K = k, Low = Slice(k), High = Slice(k + 1) };
+            }
+            return Mix(cache.Low, cache.High, y - k);
+        }
         return y == 0 ? Slice(0) : Mix(Slice(k), Slice(k + 1), y - k);
     }
     void Terrain(int x, int z)
     {
-        int i = Index(x, z); double a = (x + P.Warp * Noise(x / 75d, z / 75d, 12)) / (double)P.Scale, b = (z + P.Warp * Noise(x / 85d, z / 85d, 13)) / P.Scale;
+        int i = Index(x, z);
+        if (Advanced && P.Height == null)
+        {
+            double shore = P.Island ? .42 - 1.12 * (x * x + z * z) * 4d / (N * N) + .15 * Field(x / 160d, z / 160d, 711) : 0;
+            double h0 = Clamp(Relief(x, z, shore, out continental[i]), -58, 295);
+            Map[i] = new() { Elevation = (float)h0, H = (int)Round(h0), Continent = continental[i], Water = -65, Flow = 1 }; return;
+        }
+        double a = (x + P.Warp * Noise(x / 75d, z / 75d, 12)) / (double)P.Scale, b = (z + P.Warp * Noise(x / 85d, z / 85d, 13)) / P.Scale;
         double f = 0, ridge = 0;
         for (int t = 0; t < 6; t++) { double k = 1 << t; f += Noise(a * k, b * k, 25 + t) / k; ridge += Pow(1 - Abs(Noise(a * k, b * k, 55 + t)), 3) / k; }
         double coast = P.Island ? 0.42 - 1.12 * (x * x + z * z) * 4.0 / (N * N) : 0;
         double h = P.Sea + P.Land + P.Relief * (coast + .42 * f + .52 * Noise(a * .45, b * .45, 8) + .48 * (ridge - .6));
         if (P.RegionalTerrain && P.Height == null) h = Elevation(x, z, a, b, coast, f, ridge);
-        if (Advanced && P.Height == null) h = Relief(x, z, coast, out continental[i]);
+
         Map[i] = new() { Elevation = (float)Clamp(P.Height == null ? h : P.Height[i], -58, 295), Continent = Advanced ? continental[i] : 0, H = Clamp(P.Height == null ? (int)Round(h) : P.Height[i], -58, 295), Water = -65, Flow = 1 };
     }
     void Smooth()
@@ -108,6 +127,9 @@ public partial class World : IWorld
         c.Trees = c.Biome switch { "forest" or "jungle" or "taiga" or "birch_forest" or "snowy_taiga" => P.Trees, _ => P.Trees / 6 }; if (P.RegionalTerrain) c.Trees = Grove(x, z, c);
     }
 }
+
+
+
 
 
 

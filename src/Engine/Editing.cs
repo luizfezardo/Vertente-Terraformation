@@ -54,7 +54,7 @@ public partial class World
                     case "Nivelar": c.BeforeWater = null; c.H = Limit((int)Round(c.H + (s.Power - c.H) * k)); break;
 
                     case "Estrada": c.Road = true; c.Trees = 0; c.Top = Pick(s.RoadMix, s.Material, x, z, 159); c.H = Limit(Max(c.Water, (int)Round(c.H + (h - c.H) * k))); break;
-                    case "Vegetação": if (!c.Road && c.BeforeWater == null && c.H >= c.Water && !c.River) { c.Trees = s.Power; c.Plant = s; if (s.ForestData == null && c.H >= c.Water) c.Top = "grass_block"; } break;
+                    case "Vegetação": if (!c.Road && (c.BeforeWater == null || c.TransitionOnly) && c.H >= c.Water && !c.River) { c.Trees = s.Power; c.Plant = s; if (s.ForestData == null && c.H >= c.Water) c.Top = "grass_block"; } break;
                     case "Bioma": c.Biome = s.Material; break;
                     case "Material": c.Top = s.Material; break;
 
@@ -76,7 +76,7 @@ public partial class World
     {
         ref var c = ref Map[Index(x, z)]; int depth = c.H - y;
         if (depth < 0) return y <= c.Water ? "water" : y <= Canopy[Index(x, z)] && Flora.TryGetValue(Key(x, y, z), out var tree) ? tree : "air";
-        if (y == -64) return "bedrock"; if (depth == 0) return c.Top;
+        if (y == -64) return "bedrock"; if (depth == 0) return BuriedRock.GetValueOrDefault(Index(x, z), c.Top);
         if (c.TunnelTop is int roof && y <= roof && y > c.TunnelBottom) return "water";
         if (c.TunnelBottom == y) return c.Lining ?? "stone";
         if (c.TunnelTop + 1 == y) return "stone";
@@ -93,6 +93,8 @@ public partial class World
         return rock;
     }
 }
+
+
 
 
 

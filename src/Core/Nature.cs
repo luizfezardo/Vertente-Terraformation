@@ -46,7 +46,14 @@ public record NaturalSettings
     [Category("04 • Sub-bosque")] public int ArbustosPorMil { get; set; } = 8;
     [Category("05 • Formações")] public string Pedras { get; set; } = "stone:4,andesite:3,mossy_cobblestone:2,granite";
     [Category("05 • Formações")] public int PedrasPorMil { get; set; } = 3;
-    [Category("05 • Formações")] public int CaidosPorMil { get; set; } = 2;
+    [Category("05 • Formações")] public int CaidosPorMil { get; set; } = 1;
+    [Category("05 • Formações")] public int TentativasCaidosPct { get; set; } = 12;
+    [Category("05 • Formações")] public int DistanciaCaidos { get; set; } = 18;
+    [Category("05 • Formações")] public int MaxCaidos64 { get; set; } = 1;
+    [Category("06 • Drenagem automática")] public int AcimaDoMar { get; set; } = 24;
+    [Category("06 • Drenagem automática")] public int AtenuacaoAltitude { get; set; } = 85;
+    [Category("06 • Drenagem automática")] public int PenalidadeDeclive { get; set; } = 60;
+    [Category("06 • Drenagem automática")] public int ProfundidadeLagoAlto { get; set; } = 2;
     [Category("05 • Formações")] public int RaioPedra { get; set; } = 3;
 }
 public static class BlockSet
@@ -55,4 +62,5 @@ public static class BlockSet
     public static readonly string[] Plants = "grass tall_grass fern large_fern dandelion poppy azure_bluet oxeye_daisy cornflower allium blue_orchid lily_of_the_valley".Split(' ');
     public static bool Plant(string id) => id.Contains('@') ? id.EndsWith("@lower") || id.EndsWith("@upper") : Array.IndexOf(Plants, id) >= 0;
 }
+
 

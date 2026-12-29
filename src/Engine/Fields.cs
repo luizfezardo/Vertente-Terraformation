@@ -6,27 +6,47 @@ public partial class World
     bool Advanced => P.Motor == Motor.Avançado;
     readonly float[] continental;
     // Rotating the lattice per octave keeps ridge and continental scales independent.
+    // Three compact radial kernels per triangular cell. Derivatives vanish at the support boundary.
+    double Triangle(double x, double z, int salt)
+    {
+        const double skew = .3660254037844386, un = .21132486540518713;
+        double s = (x + z) * skew; int i = (int)Floor(x + s), j = (int)Floor(z + s);
+        double u = x - i + (i + j) * un, v = z - j + (i + j) * un;
+        int a = u > v ? 1 : 0;
+        double Corner(int dx, int dz)
+        {
+            double X = u - dx + (dx + dz) * un, Z = v - dz + (dx + dz) * un, t = .5 - X * X - Z * Z;
+            if (t <= 0) return 0;
+            uint h = Hash(P.Seed + salt, i + dx, j + dz);
+            double p = (h & 1) == 0 ? X : Z, q = (h & 1) == 0 ? Z : X;
+            double g = ((h & 2) == 0 ? p : -p) * .92387953 + ((h & 4) == 0 ? q : -q) * .38268343;
+            t *= t; return t * t * g;
+        }
+        return 62 * (Corner(0, 0) + Corner(a, 1 - a) + Corner(1, 1));
+    }
     double Field(double x, double z, int salt, int octaves = 3)
     {
         double sum = 0, w = .56;
-        for (int i = 0; i < octaves; i++) { sum += w * Noise(x, z, salt + i); w *= .48; (x, z) = (1.61 * x - 1.22 * z, 1.22 * x + 1.61 * z); }
+        for (int i = 0; i < octaves; i++) { sum += w * Triangle(x * .61, z * .61, salt + i); w *= .43; (x, z) = (1.61 * x - 1.22 * z, 1.22 * x + 1.61 * z); }
         return sum;
     }
     double Relief(int x, int z, double coast, out float land)
     {
-        double u = x + P.Warp * Field(x / 96d, z / 96d, 510), v = z + P.Warp * Field(z / 96d, x / 96d, 520);
+        double u = x + P.Warp * Field(x / 157d, z / 157d, 510), v = z + P.Warp * Field(z / 157d, x / 157d, 520);
+        (u, v) = (.921 * u - .389 * v, .389 * u + .921 * v);
         double scale = Clamp(P.RegionScale, 32, 4096);
         land = (float)Field((u - .41 * v) / scale, (v + .41 * u) / scale, 530, 4);
         double a = u / P.Scale, b = v / P.Scale;
         double province = Field(a * .72, b * .72, 541) + land * .58;
         double mountains = Clamp((province + .14) * 1.65, 0, 1);
-        double ridge = 1 - Abs(Field(a * 1.8, b * 1.8, 551, 5));
-        double valley = Exp(-Pow(Field(a * .83, b * .83, 560) * 9, 2));
+        double ridgeField = Field(a * 1.22, b * 1.22, 551, 4);
+        double ridge = 1.065 - Sqrt(.004225 + ridgeField * ridgeField);
+        double valley = Exp(-Pow(Field(a * .83, b * .83, 560) * 6, 2));
         double hills = Field(a * 1.47, b * 1.47, 570, 4);
         double plains = .12 * hills + .07 * Field(a * 3, b * 3, 580);
         double peaks = Pow(ridge, 3) * Clamp(P.MountainGain, 0, 180) / 52d + .29 * hills;
         double shape = .98 * land + Mix(plains, peaks, mountains) - valley * Clamp(P.Nature.Vales, 0, 100) * .004 + coast;
-        return P.Sea + P.Land + P.Relief * (shape + Field(a * 12, b * 12, 590) * Clamp(P.Detail, 0, 100) / 1550d);
+        return P.Sea + P.Land + P.Relief * (shape + Field(a * 12, b * 12, 590) * Clamp(P.Detail, 0, 100) / 2150d);
     }
     void Relax()
     {
@@ -60,3 +80,4 @@ public partial class World
         return Min(solid, Max(a, b) * 23);
     }
 }
+

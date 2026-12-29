@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-<Package Name="Vertente" Manufacturer="Vertente" Version="0.5.0" UpgradeCode="2516BF20-B14C-4935-899C-75E73D52A05A" Scope="perUser">
+<Package Name="Vertente" Manufacturer="Vertente" Version="0.6.0" UpgradeCode="2516BF20-B14C-4935-899C-75E73D52A05A" Scope="perUser">
 <MajorUpgrade DowngradeErrorMessage="Já existe uma versão mais recente."/>
 <MediaTemplate EmbedCab="yes"/>
 <StandardDirectory Id="LocalAppDataFolder">
@@ -7,7 +7,7 @@
 <Component Id="App" Guid="CBEC3D84-B890-4CE0-90AD-61D41BE394D1">
 <File Id="Exe" Source="..\Portatil\Vertente.exe"/>
 <File Source="..\Portatil\Serra-Demo.vertente"/>
-<File Source="..\Portatil\Nascentes.vertente"/><File Source="..\Portatil\Arboreto.vertente"/><File Source="..\Portatil\Manual.md"/><File Source="..\Portatil\Veredas.vertente"/><File Source="..\Portatil\Varzea.vertente"/>
+<File Source="..\Portatil\Nascentes.vertente"/><File Source="..\Portatil\Arboreto.vertente"/><File Source="..\Portatil\Manual.md"/><File Source="..\Portatil\TaludeRio.vertente"/><File Source="..\Portatil\TaludeLago.vertente"/><File Source="..\Portatil\Veredas.vertente"/><File Source="..\Portatil\Varzea.vertente"/>
 <File Source="..\Portatil\Licencas\LICENSE.txt"/>
 <File Source="..\Portatil\Licencas\Apache-2.0.txt"/>
 <File Source="..\Portatil\Licencas\ThirdPartyNotices.txt"/>
@@ -17,6 +17,8 @@
 </Component></Directory></StandardDirectory>
 <Feature Id="Main"><ComponentRef Id="App"/></Feature>
 </Package></Wix>
+
+
 
 
 

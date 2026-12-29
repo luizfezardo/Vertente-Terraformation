@@ -1,4 +1,22 @@
-# Vertente 0.5 • geração natural
+# Vertente • compilação interna 0.6
+
+## Alterações do núcleo
+
+O Avançado usava ruído de valores interpolado em duas direções, inclusive na primeira oitava de cada campo. A rotação posterior não removia o alinhamento inicial. Fields.Triangle calcula produtos escalares com gradientes semeados nos três vértices de uma malha triangular. Os pesos radiais têm suporte compacto. A deformação é mais ampla, o domínio é rotacionado antes da composição e a crista usa valor absoluto regularizado. A altitude contínua é avaliada a cada bloco antes do arredondamento. Os biomas continuam categóricos, com entrada climática contínua e regras de superfície. O Legado conserva a sua função de elevação.
+
+Watershed mantém o grafo de escoamento e o somatório por bacia. Acima do limiar relativo ao mar, o fluxo mínimo cresce com o quadrado do excesso ponderado de altitude, declive em quatro blocos e proeminência local. O raio cai para dois ou um. A lâmina de lagos altos é rebaixada por cota de extravasamento, com fundo limitado. As edições vêm depois dessas regras.
+
+Banks calcula a distância euclidiana ao traço inteiro em duas passagens por eixo. A ponta quadrada usa distância de Chebyshev. Fora do canal, a faixa por coluna é o maior valor entre a margem mínima e 1,5 vezes o desnível dividido pela inclinação. Uma curva cúbica suaviza a entrada e a saída. A profundidade máxima depende também do raio. A primeira altura fica registrada para que uma nova passagem não some escavações. A faixa externa mantém o solo e pode receber vegetação. A máscara alimenta a prévia e a edição. Adapt ausente em um traço antigo preserva o cálculo de Sculpt.
+
+Cover reserva por coluna uma categoria visual para plantas ou formações. A copa sem marca é florestal. Atlas aplica a visibilidade somente na paisagem. O arquivo local Auto.vertente.view guarda três bits e fica fora do projeto. O material enterrado do afloramento é consultado no topo do solo, com as partes acima apoiadas em cada coluna.
+
+Java1201 procura a menor distância quadrática ao spawn pedido em toda a área útil. Confere piso seco, vizinhança 3 × 3 com variação de até um bloco e dois blocos livres no centro. O último bloco potencial de cada coluna permite emitir seções superiores de ar sem repetir todas as consultas. As paletas de bioma continuam por seção. Buffers por thread reaproveitam os índices e blocos. O cache de amostragem vertical inclui seed, campo, coordenadas e intervalo. Os lotes de 16 chunks usam até seis trabalhadores. Integrity verifica as posições regionais, intervalos e sobreposição de setores antes de tornar o diretório definitivo. A releitura integral é específica dos ensaios.
+
+## Reproduzir
+
+Em uma cópia limpa, use build.ps1. Execute o aplicativo com --survey e uma pasta vazia para gerar as imagens de terreno, água e CSV. Para o ensaio grande use dotnet run --project tests -c Release -- --bench C:\Temp\Vertente2048 2048 com destino inexistente. Troque o último número e o nome para 512 ou 1024. O argumento adicional legado seleciona o gerador anterior. Use --logs no executável dos testes para o censo de madeira e --spawn seguido de uma pasta nova para o teste de costa. Consulte o roteiro completo no README.
+
+## Base arquitetural da compilação 0.5
 
 ## Comparação técnica
 
@@ -27,3 +45,4 @@ Implementação original. Nenhum código, configuração, modelo, textura ou ass
 ## Verificação
 
 Execute a suíte descrita em README.md. O segundo argumento opcional é a pasta de relatórios Vanilla gerados localmente. Use Vertente.exe --study seguido de uma pasta vazia para gravar CSV e rasters. Use --smoke com uma pasta de teste contendo os projetos distribuídos para gerar capturas. Ambas as opções escrevem arquivos com nomes fixos. O leitor independente confere paletas, propriedades, biomas, seções e posições contra o mundo em memória. Esse teste detecta divergência entre geração e serialização. Ele não simula a física do jogo.
+

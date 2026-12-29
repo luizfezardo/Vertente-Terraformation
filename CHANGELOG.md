@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.5.0 - 28/12/2026
+
+Compilação interna 0.6.0.
+
+### Corrigido
+
+- Rios e lagos manuais agora adaptam o leito e as margens à cota definida, mesmo em terrenos inclinados. A prévia distingue canal e transição; a área de adaptação pode ser extensa.
+- Redução da drenagem automática em altitude elevada, margens mais contidas e relevo menos áspero.
+- Busca de spawn em todo o mapa; exportação recusa mapas sem posição segura e verifica cobertura antes de concluir.
+- Menos troncos caídos, rochas integradas ao piso e ajustes na geometria das árvores.
+- Filtros de árvores, vegetação rasteira e decoração nas vistas 2D/3D, sem alterar os dados exportados.
+
+| Antes | Depois |
+|---|---|
+| ![Rio em degrau, antes](docs/imagens/v05-rio-antes.png) | ![Rio em degrau, depois](docs/imagens/v05-rio-depois.png) |
+| ![Relevo 512, antes](docs/imagens/v05-relevo-antes.png) | ![Relevo 512, depois](docs/imagens/v05-relevo-depois.png) |
+
+![Vista 3D de Veredas](docs/imagens/v05-veredas-3d.png)
+
+### Testes
+
+- Mapa de 2048 × 2048: 16.384 chunks previstos e relidos, inclusive centro, bordas e cantos. O problema original de somente as bordas aparecerem não foi reproduzido nos arquivos ensaiados.
+- Exportação local de 2048²: 202,424 s na compilação anterior e 26,542 s na nova, em medições únicas com terrenos diferentes. Não é garantia de desempenho em outras máquinas.
+- Spawn corrigido no caso de teste com terra distante; uma amostra totalmente submersa foi recusada.
+- Seis tentativas manuais que antes produziam zero células de água foram repetidas com sucesso em plano, rampa e degrau.
+- Em amostra de 256², os troncos horizontais passaram de 105 para 5; zero ao desligar a geração natural.
+- Suíte final: 20 destinos e 1.392 chunks, além dos benchmarks. MSI extraído e executável comparado por SHA-256.
+
+### Pendências
+
+- Abrir o mundo no cliente Minecraft Java 1.20.1, conferir spawn, iluminação, física da água, plantas e instalação/desinstalação real do MSI.
+- Mapas além de 2048, vistas 3D de 2048 e projetos densamente editados não cobertos integralmente pelos ensaios.
+- Mundo em Branco e interface básica/avançada estão no planejamento, não nesta compilação.
+
+[Status técnico](src/STATUS.md) | [Testes](src/TESTES.txt) | [Comparações](downloads/Vertente-0.5-comparacoes.zip)
+
+---
+
 ## 0.4.0 - 28/12/2026
 
 Release pública com as alterações das compilações internas 0.4.0 e 0.5.0.
@@ -53,7 +91,7 @@ O problema dos riscos diagonais foi reproduzido em terreno continental, preset P
 - Um traçado manual de água pode ser interrompido em desníveis incompatíveis.
 - Sem biomas verticais, erosão física completa ou importação de árvores .schem/.nbt.
 
-[Status técnico](src/STATUS.md) | [Arquitetura](src/Arquitetura.md) | [Relatório interno anterior](src/Historico-0.4.md) | [Testes](src/TESTES.txt) | [Comparações](downloads/Vertente-0.4-comparacoes.zip)
+[Status técnico](src/Historico-0.5.md) | [Arquitetura](src/Arquitetura.md) | [Relatório interno anterior](src/Historico-0.4.md) | [Testes da compilação](downloads/Vertente-0.4-comparacoes.zip) | [Comparações](downloads/Vertente-0.4-comparacoes.zip)
 
 ---
 
@@ -134,4 +172,5 @@ O problema dos riscos diagonais foi reproduzido em terreno continental, preset P
 ![Vertente 0.1: primeira visualização desktop](docs/imagens/v01-editor-3d.png)
 
 [Relatório da versão 0.1](src/Historico-0.1.md)
+
 

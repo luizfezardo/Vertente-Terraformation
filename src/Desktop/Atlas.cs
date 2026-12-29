@@ -8,7 +8,7 @@ class Atlas : Control
 {
     public World? W;
     public int Layer, Radius = 8, Slice = 10, Rotation;
-    public bool Grid, Three;
+    public bool Grid, Three; internal int VisibleKinds = 7;
     public List<Point> Draft = [], Selection = [];
     public Action<Point>? Inspect, InspectTree;
     public Action? Apply;
@@ -48,11 +48,11 @@ class Atlas : Control
     {
         if (W == null) return;
         int id = ++revision; var world = W; var opt = (Layer, Slice, Grid, Three, Rotation);
-        var bitmap = await Task.Run(() => Raster(world, opt, token));
+        int mask = VisibleKinds; var bitmap = await Task.Run(() => Raster(world, opt, token, mask));
         if (id != revision || IsDisposed) { bitmap.Dispose(); return; }
         image?.Dispose(); image = bitmap; Invalidate();
     }
-    internal static Bitmap Raster(World W, (int, int, bool, bool, int) opts, CancellationToken token)
+    internal static Bitmap Raster(World W, (int, int, bool, bool, int) opts, CancellationToken token, int visible = 7, WaterPlan? plan = null)
 
     {
         var (Layer, Slice, Grid, Three, Rotation) = opts; var w = W; int n = w.N, m = Three ? 2 * n : n; int[] pixels = new int[m * m];
@@ -94,11 +94,16 @@ class Atlas : Control
         {
             for (int i = 0; i < m; i++) for (int j = 0; j < m; j++) { int y = 319 - j * 384 / m; pixels[j * m + i] = unchecked((int)0xff000000) | ColorBlock(w.Block(i * n / m - n / 2, y, Clamp(Slice, -n / 2, n / 2 - 1))); }
         }
+        int Crown(int x, int z)
+        {
+            int id = w.Index(x, z); int type = w.CoverClass.Length == 0 || w.CoverClass[id] == 0 ? 1 : w.CoverClass[id];
+            return (visible & type) != 0 ? w.Canopy[id] : -65;
+        }
         int ColorAt(int x, int z, Cell c)
         {
             int value = c.H < c.Water ? 0x3385a9 : c.Top switch { "sand" => 0xe5cb92, "grass_block" => c.Biome switch { "forest" => 0x578552, "taiga" => 0x487464, "jungle" => 0x36864c, _ => 0x98b866 }, "snow_block" => 0xe2edf0, "gravel" => 0x998878, _ => 0x999c94 };
             if (c.Top != "grass_block" && c.H >= c.Water) value = ColorBlock(c.Top); if (c.Water > c.H && Layer == 0 && c.BeforeWater != null) value = 0x226899 + (ColorBlock(c.Top) & 0xfcfcfc) / 4;
-            int canopy = w.Canopy[w.Index(x, z)]; if (canopy > c.H && Layer == 0) value = ColorBlock(w.Block(x, canopy, z));
+            int canopy = Crown(x, z); if (canopy > c.H && Layer == 0) value = ColorBlock(w.Block(x, canopy, z));
             if (c.Road) value = ColorBlock(c.Top);
             if (c.Ore != null && Layer is 0 or 4) value = 0x513d40 + (int)(c.Weight * .75) * 0x010000 + (int)(c.Weight * .4) * 0x100;
             if (Layer == 1) value = 0x40505b + Clamp(c.H + 25, 0, 150) * 0x010101;
@@ -117,13 +122,14 @@ class Atlas : Control
         {
             if (i == 0) token.ThrowIfCancellationRequested(); int a = i, b = j; if (Three) for (int r = 0; r < Rotation % 4; r++) (a, b) = (b, n - 1 - a);
             int x = a - n / 2, z = b - n / 2; var c = w.At(x, z); int col = ColorAt(x, z, c);
+            if (plan != null) { byte t = plan.Mask[j * n + i]; if (t > 0) col = t == 2 ? unchecked((int)0xff00d6ff) : unchecked((int)0xffffb64a); }
             if (!Three) pixels[j * m + i] = col;
             else
             {
                 int u = n - 1 + i - j, v = Clamp(n / 2 + (i + j) / 2 - (Vertical.Surface(c) - w.P.Sea) * Min(n, 256) / 190, 0, m - 1);
-                if (Layer == 0 && w.Canopy[w.Index(x, z)] > c.H) col = Color.FromArgb(68, 94, 55).ToArgb();
+                if (Layer == 0 && Crown(x, z) > c.H) col = Color.FromArgb(68, 94, 55).ToArgb();
                 for (int t = v; t < Min(m, v + Max(12, n / 5)); t++) { pixels[t * m + u] = pixels[t * m + u + 1] = t <= v + 1 ? col : unchecked((int)0xff514b40); }
-                if (Layer == 0) for (int y = c.H + 1; y <= w.Canopy[w.Index(x, z)]; y++)
+                if (Layer == 0) for (int y = c.H + 1; y <= Crown(x, z); y++)
                 {
                     string block = w.Block(x, y, z); if (block == "air" || block == "water") continue;
                     int sy = n / 2 + (i + j) / 2 - (y - w.P.Sea) * Min(n, 256) / 190;
@@ -139,14 +145,19 @@ class Atlas : Control
     {
         if (image == null) return; var g = e.Graphics; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
         g.DrawImage(image, Origin.X, Origin.Y, image.Width * ScaleMap, image.Height * ScaleMap);
-        if (Three) return;
+        if (Three || Layer == 7) return;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         if (Selection.Count > 2) g.DrawPolygon(Pens.Gold, Selection.Select(ScreenPos).ToArray());
         float r = Radius * ScaleMap;
         if (Draft.Count > 1) { using Pen pen = new(Color.FromArgb(140, 105, 245, 171), Lasso ? 2 : Max(1, 2 * r)) { LineJoin = LineJoin.Round }; g.DrawLines(pen, Draft.Select(ScreenPos).ToArray()); }
-        g.DrawEllipse(Pens.White, mouse.X - r, mouse.Y - r, 2 * r, 2 * r);
+        if (mouse.X > 0 && mouse.Y > 0) g.DrawEllipse(Pens.White, mouse.X - r, mouse.Y - r, 2 * r, 2 * r);
     }
 }
+
+
+
+
+
 
 
 

@@ -1,6 +1,18 @@
 # Histórico de versões
 
-## 0.5.0 • Paisagens e mundo vivo
+## Em preparação • compilação interna 0.6.0
+
+Continua a versão pública 0.4 com a base interna 0.5. Nenhuma tag pública criada.
+
+- Amostragem de relevo em malha triangular com suporte radial, deformação em escala regional e cristas arredondadas. Atenuação configurável de rios e lagos altos.
+- Novos traços de água com ajuste ao desnível, prévia antes da aplicação e diagnóstico de conflitos. Compatibilidade com traços anteriores.
+- Busca de spawn em toda a área útil. Auditoria de setores Anvil, reaproveitamento de buffers, cache vertical, cancelamento de ZIP e redução de memória para mapas grandes.
+- Ramos articulados, assimetria de copas, afloramentos assentados no piso, espaçamento e cotas para madeira caída. Filtros locais de visualização.
+- Adicionados ensaios de 512, 1024 e 2048, validações de spawn e cenários de grande desnível.
+
+## Base interna 0.5.0 • Paisagens e mundo vivo
+
+
 
 - Adicionados motor Avançado, geologia configurável, corte vertical e perfis de solo e cobertura. Motor Legado preservado para abrir projetos anteriores.
 - Corrigido o viés de drenagem para noroeste nos dois motores. A escavação usa máscaras calculadas depois da acumulação. As saídas na borda permanecem terminais e mapas inteiramente planos não recebem canais artificiais.
@@ -31,5 +43,6 @@ Menu inicial, painéis contextuais, sementes fixas ou aleatórias, concentraçã
 ## 0.1 • Primeira distribuição
 
 Editor, motor de geração, armazenamento e exportação NBT e Anvil. Consulte Historico-0.1.md.
+
 
 

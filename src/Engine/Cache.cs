@@ -9,6 +9,7 @@ public sealed class SurfaceCache
     {
         var key = new { p.Seed, p.N, p.Sea, p.Scale, p.Relief, p.Land, p.Heat, p.Wet, p.Trees, p.Flow, p.Warp, p.Erosion, p.Island, p.Height, p.RegionalTerrain, p.RegionScale, p.MountainGain, p.Detail, p.BiomeBlend, p.CliffSlope, p.GroveScale, p.Motor, p.Nature };
         var w = new World(p, ct);
+        if (p.N >= 1536 && p.Strokes.Count == 0) return w.Generate(progress);
         bool reused = true; lock (sync)
         {
             if (cells == null || !key.Equals(last))
@@ -26,6 +27,7 @@ public sealed class SurfaceCache
         return w;
     }
 }
+
 
 
 

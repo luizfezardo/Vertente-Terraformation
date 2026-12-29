@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Buffers.Binary;
 namespace Vertente;
 
-public class Java1201 : IExporter
+public partial class Java1201 : IExporter
 {
     const int Version = 3465;
     static void Level(IWorld w, string path, string name)
@@ -11,19 +11,7 @@ public class Java1201 : IExporter
         n.Begin("Version"); n.Str("Name", "1.20.1"); n.Num("Id", Version); n.Str("Series", "main"); n.Byte("Snapshot", 0); n.End();
         n.Str("LevelName", name); n.Num("GameType", p.Mode); n.Byte("Difficulty", p.Difficulty); n.Byte("allowCommands", 1); n.Byte("initialized", 1);
         n.Big("LastPlayed", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); n.Big("Time", 1000); n.Big("DayTime", 1000);
-        int x = p.SpawnX, z = p.SpawnZ;
-        for (int d = 0; d < p.N / 2; d++)
-        {
-            bool found = false;
-            for (int j = -d; j <= d && !found; j++) for (int i = -d; i <= d; i++)
-            {
-                if (Math.Max(Math.Abs(i), Math.Abs(j)) != d) continue;
-                int a = p.SpawnX + i, b = p.SpawnZ + j; if (Math.Max(Math.Abs(a), Math.Abs(b)) >= p.N / 2) continue;
-                var c = w.At(a, b); if (c.Water <= c.H && w.Block(a, c.H + 1, b) == "air" && w.Block(a, c.H + 2, b) == "air") { x = a; z = b; found = true; break; }
-            }
-            if (found) break;
-        }
-        var spawn = w.At(x, z); n.Num("SpawnX", x); n.Num("SpawnZ", z); n.Num("SpawnY", Math.Max(spawn.H, spawn.Water) + 1);
+        var (x, y, z) = SafeSpawn(w); n.Num("SpawnX", x); n.Num("SpawnZ", z); n.Num("SpawnY", y);
         if (p.Border) { n.Real("BorderCenterX", 0); n.Real("BorderCenterZ", 0); n.Real("BorderSize", p.N); n.Real("BorderSizeLerpTarget", p.N); }
         n.Begin("GameRules"); n.Str("spawnRadius", "0"); n.End();
         n.Begin("DataPacks"); n.List("Enabled", 1, 8); n.Text("vanilla"); n.List("Disabled", 0, 8); n.End();
@@ -53,11 +41,18 @@ public class Java1201 : IExporter
         n.Big("InhabitedTime", 0); n.Big("LastUpdate", 0); n.Byte("isLightOn", 0); n.List("block_entities", 0); n.List("block_ticks", 0); n.List("fluid_ticks", 0);
         n.Begin("structures"); n.Begin("starts"); n.End(); n.Begin("References"); n.End(); n.End();
         var motion = new int[256]; var surface = new int[256]; var floor = new int[256]; var bare = new int[256];
-        var blocks = new string[4096]; var bio = new string[64];
+        var blocks = blockBuffer ??= new string[4096]; var bio = biomeBuffer ??= new string[64];
+        int roof = 319;
+        if (w is IColumnWorld cw)
+        {
+            roof = -64;
+            for (int i = 0; i < 256; i++) roof = Math.Max(roof, cw.ColumnTop(cx * 16 + i % 16, cz * 16 + i / 16));
+        }
         n.List("sections", 24);
         for (int s = Vertical.Bottom / 16; s <= Vertical.Top / 16; s++)
         {
             n.Byte("Y", s);
+            if (s * 16 > roof) { n.Air(); n.Palette("biomes", bio, true); n.End(); continue; }
             for (int k = 0; k < 256; k++)
             {
                 int x = cx * 16 + k % 16, z = cz * 16 + k / 16; var c = w.At(x, z);
@@ -66,7 +61,7 @@ public class Java1201 : IExporter
                 {
                     int y = s * 16 + t; string b = w.Block(x, y, z);
                     blocks[t * 256 + k] = b;
-                    if (b == "air") continue; surface[k] = y - Vertical.Bottom + 1; if (BlockSet.Plant(b)) continue; motion[k] = surface[k]; if (b != "water") floor[k] = y - Vertical.Bottom + 1; if (!b.EndsWith("_leaves")) bare[k] = y - Vertical.Bottom + 1;
+                    if (b == "air") continue; surface[k] = y - Vertical.Bottom + 1; if (y > c.H && BlockSet.Plant(b)) continue; motion[k] = surface[k]; if (b != "water") floor[k] = y - Vertical.Bottom + 1; if (y <= c.H || !b.EndsWith("_leaves", StringComparison.Ordinal)) bare[k] = y - Vertical.Bottom + 1;
                 }
             }
             n.Palette("block_states", blocks); n.Palette("biomes", bio, true); n.End();
@@ -87,7 +82,7 @@ public class Java1201 : IExporter
             foreach (var g in chunks)
             {
                 using var f = File.Create(Path.Combine(tmp, "region", $"r.{g.Key.rx}.{g.Key.rz}.mca")); byte[] header = new byte[8192]; f.Position = 8192;
-                foreach (var batch in g.Chunk(32))
+                foreach (var batch in g.Chunk(16))
                 {
                     var data = new byte[batch.Length][];
                     Parallel.For(0, batch.Length, new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = token }, i => data[i] = Chunk(w, batch[i].x, batch[i].z));
@@ -97,16 +92,19 @@ public class Java1201 : IExporter
                         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(idx), (int)(f.Position / 4096) * 256 + count);
                         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(idx + 4096), (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                         byte[] len = new byte[4]; BinaryPrimitives.WriteInt32BigEndian(len, b.Length + 1); f.Write(len); f.WriteByte(2); f.Write(b); f.Position = (f.Position + 4095) / 4096 * 4096;
-                        int prev = done * 100 / (4 * m * m); done++; int pct = done * 100 / (4 * m * m); if (pct > prev) progress?.Report(pct);
+                        int prev = done * 100 / (4 * m * m); done++; int pct = done * 100 / (4 * m * m); if (pct > prev && pct < 100) progress?.Report(pct);
                     }
                 }
                 f.SetLength(f.Position); f.Position = 0; f.Write(header);
             }
-            token.ThrowIfCancellationRequested(); Directory.Move(tmp, path);
+            token.ThrowIfCancellationRequested();
+            ValidateCoverage(tmp, m, token);
+            token.ThrowIfCancellationRequested(); Directory.Move(tmp, path); progress?.Report(100);
         }
         catch { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); throw; }
     }
 }
+
 
 
 
