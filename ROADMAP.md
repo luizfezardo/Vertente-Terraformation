@@ -4,6 +4,8 @@ Lista de trabalho do Vertente. Os itens abaixo são propostas e pendências; nã
 
 ## Próxima atualização
 
+- [ ] Terraformação adaptativa de rios, lagos e estradas manuais, corrigindo bloqueios de transição e preservando o traçado com prévia e desfazer.
+
 - [ ] Mundo em Branco: mapa plano configurável, sem decoração automática, com todas as ferramentas de edição.
 - [ ] Interface mais simples: ícones claros, catálogo visual de biomas, busca e separação entre configurações básicas e avançadas.
 - [ ] Geração procedural em áreas selecionadas sem regenerar o restante do mundo.
