@@ -1,33 +1,56 @@
-# Vertente Studio • compilação interna 0.6.0
+# Vertente Studio 0.7.0 • Windows x64
 
-Sucessora local da base 0.5 associada à versão pública 0.4. A numeração interna identifica os binários. Nenhum push, release ou tag pública. A pasta anterior e os projetos originais foram mantidos. O MSI atualiza a instalação pelo mesmo UpgradeCode. Para uso lado a lado, extraia o portátil em outra pasta. Projetos antigos continuam legíveis. O motor, a hidrografia automática e a vegetação são recalculados e podem alterar a aparência da mesma seed entre compilações. Salve uma cópia antes de substituir um projeto anterior.
+Versão local baseada na 0.6.0. Portátil independente e MSI por usuário. O MSI usa a mesma identidade de atualização. Prefira extrair o portátil em pasta nova para usar as duas versões lado a lado. Projetos pessoais não foram substituídos. O relevo e a flora são recalculados ao abrir. Guarde uma cópia para preservar a aparência anterior.
 
-## Mapas grandes e spawn
+## Vale do Reno
 
-O sintoma de apenas as bordas aparecerem não se reproduziu nos modelos, rasters 2D e arquivos ensaiados, inclusive na base antiga. Não há evidência para atribuir uma falha de abertura no jogo a esses arquivos. Os ensaios usaram Avançado, Continente, seed 934, escala 190, relevo 58, deslocamento 3, calor 55, umidade 50, árvores 44, plano 63. As contagens conferem centro, interior, bordas e cantos, inclusive coordenadas negativas. As duas versões foram executadas localmente, com outras tarefas concorrentes. Medições únicas com cronômetro, sem garantia de tempo em outras máquinas.
+O log do Java 1.20.1 registra 731 erros de acesso na pasta temporária da seed 6394415773392934339 com lado 1056. Há também 4.286 falhas na de lado 1216. A 0.6 criava level.dat antes das regiões. O jogo podia listar o mundo enquanto o escritor mantinha arquivos Anvil abertos com acesso exclusivo. Isso explica leituras falhas e é compatível com o interior vazio e o nascimento sobre o vazio. Não foi possível determinar o primeiro bloco em que o jogador caiu na sessão original.
 
-| Lado | Chunks previstos / lidos | Gerar | Exportar | Reler | Pico do processo | Exportação 0.5 | Pico 0.5 |
-|---|---|---|---|---|---|---|---|
-| 512 | 1024 / 1024 | 2,062 s | 2,352 s | 10,094 s | 148 MiB | 13,379 s | 149 MiB |
-| 1024 | 4096 / 4096 | 4,906 s | 7,251 s | 42,692 s | 347 MiB | 51,889 s | 332 MiB |
-| 2048 | 16384 / 16384 | 17,064 s | 26,542 s | 163,435 s | 702 MiB | 202,424 s | 1150 MiB |
+Reprodução controlada com as duas seeds e dimensões na 0.6. O observador encontrou um save visível e arquivo bloqueado durante a exportação. Na 0.7, nenhuma das 99 verificações por tamanho encontrou um mundo publicado antes da hora. As regiões são fechadas e conferidas antes da publicação de level.dat. A correção previne novas aberturas parciais. Não repara arquivos já modificados pelo jogo.
 
-Em 2048 foram 15876 chunks interiores, 504 laterais e quatro cantos. O leitor comparou 1.610.612.736 posições com World.Block. Spawn lido de level.dat em (0,66,0), piso de grama e dois blocos de ar. A medição grande foi feita no núcleo antes do ajuste final de margens manuais, sem traços, em processos separados do editor. O pico de memória cobre o processo de teste com a releitura. O mapa novo tem distribuição de relevo diferente. A redução de tempo não isola a contribuição de cada otimização.
+SafeSpawn busca o piso seco elegível mais próximo, com entorno 3 × 3, variação de até um bloco e dois espaços de ar. Se não houver ponto seguro a exportação falha sem publicar o save. A suíte cobre centro inundado, mapa sem piso e cancelamento.
 
-O erro de spawn foi reproduzido num mapa 96 × 96 com terra apenas em X menor que −36. A busca antiga limitada a meio lado caiu no ponto inicial sobre água em (42,63,0). A nova gravou (−38,81,0) sobre grama. Um mapa totalmente submerso foi recusado sem destino final. O cancelamento prévio da exportação também não produziu mundo final. A gravação verifica cobertura antes de comunicar 100%. A interface recebeu três filtros independentes da geração. Consulte Arquitetura.md para algoritmos e comandos.
+## Verificação do conteúdo
 
-## Terreno e água
+Motor Avançado, continente, escala 190, relevo 58, deslocamento 3, calor 55, umidade 50, árvores 44 e plano 63. A seed e o tamanho do Vale foram confirmados. Os demais parâmetros são de teste, pois não foi identificado o projeto original completo. O pacote Vale-1056 reproduz esse ensaio.
 
-- Comparação de cinco mapas em 256, 512, 1024 e 2048, seeds 78231, 934 e 2026. Zero pixels transparentes no raster principal em todas as amostras. Em 2048, diferenças de pelo menos quatro blocos entre vizinhos no eixo X passaram de 9784 para 1435. A faixa de altura foi de 18–168 para 25–153. É uma medida da rugosidade, não uma avaliação completa da naturalidade.
-- Para isolar a drenagem em altitude, o mesmo novo relevo de 512 com seed 934 foi gerado alternando apenas a atenuação. Houve 488 células de rio com água em Y ≥ 98 sem filtro e 3 com filtro. Na regressão de Planícies Medievais 78231 a maior reta foi de 15 passos no Legado e 12 no Avançado. A drenagem permanece discreta em oito direções.
-- A versão anterior rejeitava o primeiro ponto por cota e descartava células com diferença superior ao menor valor entre seis e a capacidade da margem. Plano Y 96, rampa e degrau de 78 para 120 produziram zero células molhadas nas seis tentativas de superfície. A nova versão formou 1609 células de rio e 1005 de lago em cada terreno, plano Y 63, água superior 62 e leito central 57. O maior salto transversal Z foi um bloco. Também foi testado aterro com água superior 114 sobre piso 80. O teste comparou as colunas externas com a base, a máscara com o resultado, a repetição do traço, a persistência e os dois mundos Talude exportados. A prévia distingue canal e transição e permite voltar. A adaptação pode consumir grande parte do mapa. Laço, vias, outra água e faixa Y podem restringir a intervenção.
-- Árvores com inflexão intermediária nos ramos e variação lateral da copa. Em 256 × 256 sem árvores e seed 934, a contagem de troncos horizontais caiu de 105 para 5 e chegou a zero com a opção desligada. Conferidos apoio e material em 2375 colunas de rocha. O Arboreto teve 102 árvores e 45082 blocos florestais. Os controles de caídos naturais não substituem a probabilidade explícita de uma espécie personalizada.
-- A suíte final em TESTES.txt passou em 20 destinos e 1392 chunks, além dos benchmarks. O leitor verifica level.dat, seções, paletas, estados, biomas e blocos em relação ao modelo. Os testes de filtros compararam cinco rasters distintos por vista, 2D e 3D, sem mudança da flora. O EXE publicado processou 138 eventos de temporizador em 2576 ms no cenário de carga 512. A persistência das preferências foi implementada, sem ensaio de reinício em perfil de usuário.
+| Lado | Seed | Chunks lidos / esperados | Interior | Borda sem cantos | Cantos | Spawn gravado X Y Z |
+|---|---|---|---|---|---|---|
+|512|934|1024 / 1024|900|120|4|0 66 0|
+|1024|934|4096 / 4096|3844|248|4|0 66 0|
+|1056|6394415773392934339|4356 / 4356|4096|256|4|−17 75 20|
+|1216|−2981397769285566650|5776 / 5776|5476|296|4|1 65 1|
+|1504|−2432261198476705973|8836 / 8836|8464|368|4|−4 66 2|
+|2048|934|16384 / 16384|15876|504|4|0 66 0|
 
-## Pendências
+40.472 chunks conferidos, incluindo coordenadas negativas, setores, blocos, quatro heightmaps e level.dat. 2048 é o limite atual. Os logs estão em Comparacoes.zip. A inspeção integral foi por leitura de arquivo.
 
-Cliente Minecraft Java 1.20.1 não executado. Não havia cliente Vanilla configurado para a prova. Servidor não iniciado e EULA mantida sem aceite conforme solicitado. Permanecem sem validação no jogo o carregamento do interior, iluminação, física de água, spawn efetivo e comportamento das plantas. Servidor.txt é histórico. A análise NBT não substitui esse teste. As capturas foram produzidas pelo Vertente.
+## Cliente real
 
-O cache evita duplicação da base em mapas grandes sem marcas. Projetos densamente editados ainda podem exigir mais RAM. O ensaio máximo não cobriu todas as combinações, vistas 3D de 2048 ou cancelamento a meio da compactação. Não há suporte a mapas além de 2048, importação de estruturas ou terreno volumétrico externo completo. Consulte Historico-0.5.md para pendências herdadas. Os pacotes não são assinados. Não foi feita instalação ou desinstalação na máquina.
+Quatro cópias isoladas foram abertas, renderizadas no entorno do spawn, fotografadas com F2 e salvas no cliente Java 1.20.1. Em 512, 1024 e 2048 a posição efetiva foi (0,5 | 66 | 0,5). Em 1056 foi (−16,5 | 75 | 20,5). Todos os pontos conferem com o centro do bloco previsto, sobre grass_block. As imagens estão em Cliente dentro de Comparacoes.zip. Não houve travessia manual de cada chunk, nem abertura de 1216 e 1504.
 
-O MSI foi extraído com WiX. O SHA-256 do executável extraído coincidiu com o portátil.
+O log dessas entradas indicou ausência do campo DragonFight. O exportador passou a incluí-lo depois das quatro entradas. Todas as 16 regiões do Vale regenerado coincidiram por SHA-256 com o conteúdo pré-jogo, desconsiderando a tabela de horários. A nova abertura de Cruzamento foi interrompida com Esc antes de entrar. A ponte e essa alteração de metadados não foram confirmadas no cliente. As cinco cópias VT07 ficaram em saves. Servidor dedicado não iniciado e EULA mantida sem aceite.
+
+## Comparação do Avançado
+
+Contagem de colunas com água acima do piso pelo Y do bloco superior. As mesmas cinco combinações foram executadas com o código de cada versão e o mesmo medidor. Os parâmetros de decoração da comparação são os do projeto de referência. Novos projetos do menu usam 3% de tentativas de troncos caídos em vez de 12% e acomodação de rochedos ativada.
+
+| Lado e seed | Água Y ≥ 87 na 0.6 | Água Y ≥ 87 na 0.7 | Altura mínima e máxima 0.7 |
+|---|---|---|---|
+|256 / 78231|131|0|40 a 127|
+|512 / 934|1291|0|25 a 146|
+|512 / 2026|755|0|28 a 143|
+|1024 / 934|5378|0|25 a 150|
+|2048 / 934|24840|0|25 a 153|
+
+As métricas em amostras.csv incluem também Y até 62, 63 a 86 e saltos horizontais ≥ 4. Em 2048 os saltos passaram de 1435 para 1574. A deformação não reduz todos os desníveis. A máscara padrão restringe água alta. NascentesAltas e LagosAltos permitem reativação seletiva. As imagens não apresentaram pixels transparentes. Não há prova de ausência de padrões direcionais para todas as seeds.
+
+## Regressão e limites
+
+- TESTES.txt termina em OK. Inclui leitura Vanilla de estados, projetos, árvores, materiais, geologia, minérios, água, estradas, suavização, geração e exportação. Release07 verifica piso 45 com água em 45 e fundo 41, piso 90 com água em 62 e fundo 58, rampa, degrau, montanha, encontro com lago, máscara, laço, mistura, afloramentos, ponte nas duas ordens e releitura de Cruzamento.
+- O teste do executável validou busca por cerejeiras, telas, filtros independentes em 2D e 3D e geração de 512 em 2930 ms com 144 eventos de temporizador. Medição única. O executável extraído do MSI coincidiu por SHA-256 com o portátil. Não houve inspeção manual de cada interação nem instalação do MSI no perfil pessoal.
+- O catálogo ilustra 19 biomas. As famílias Vanilla usam modelos próprios e não reproduzem exatamente os algoritmos do jogo. A mistura por bioma usa IDs. Bordas do laço podem ser abruptas e o mundo em branco ainda calcula a base procedural antes de mascará-la.
+- Os perfis são discretos. Curvas muito fechadas, traçados sobrepostos e atualizações de fluido no jogo podem exigir ajustes. A prévia mede a área e os cortes, sem simular os ticks de água ou todas as interações entre pontes. Testes no cliente dessas situações seguem pendentes.
+
+Veja Manual.md, Arquitetura.md, CHANGELOG.md e Historico-0.6.md.
+

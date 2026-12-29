@@ -59,11 +59,12 @@ partial class Reader
         f.Nature.CaidosPorMil = 0; Check(new World(f).Generate().FallenSites.Count == 0);
         Console.WriteLine($"Caídos naturais={a.FallenSites.Count} colunas de rocha={a.BuriedRock.Count} desligado=0");
         f = new Project { N = 512, Seed = 934, RegionalTerrain = true, Motor = Motor.Avançado, Island = false, Scale = 190, Relief = 58, Land = 3 };
-        var filtered = new World(f).Generate(null, "Drenagem"); f.Nature.AtenuacaoAltitude = 0;
+        var filtered = new World(f).Generate(null, "Drenagem"); f.Nature.AtenuacaoAltitude = 0; f.Nature.NascentesAltas = true; f.Nature.LagosAltos = true; f.Nature.AcimaDoMar = 295;
         var unfiltered = new World(f).Generate(null, "Drenagem");
         int High(World v) => v.Map.Count(c => c.River && c.Water >= 98);
         Check(High(unfiltered) > 0 && High(filtered) < High(unfiltered) / 2);
         Console.WriteLine($"Rios Y>=98 sem filtro={High(unfiltered)} com filtro={High(filtered)}");
     }
 }
+
 

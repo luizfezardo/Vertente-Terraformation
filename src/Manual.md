@@ -1,11 +1,22 @@
-# Vertente Studio • compilação 0.6
+# Vertente Studio • compilação 0.7
+
+## Primeiro uso da 0.7
+
+- Abra Cruzamento.vertente para explorar uma ponte de pedra sobre o rio em X 0, Z 12. No corte vertical, procure água em Y 62 e pavimento em Y 63. O caminho percorre o eixo Z. Árvores foram pintadas com o modo Misto.
+- Em Novo mundo escolha Mundo em branco. Guarde o piso, bioma e blocos da base. Defina lado, seed e cota no formulário principal. Em Mundo, alterne Configurações avançadas para ver todos os parâmetros. O mesmo projeto mantém os valores nas duas vistas.
+- No mundo em branco, feche um polígono com Laço e clique em Gerar área do laço. O editor usa a seed e parâmetros atuais dentro da seleção, preserva o piso fora dela e reaplica os gestos manuais. As áreas podem se somar. Uma diferença grande de altura pode produzir uma borda abrupta. Use Suavizar ou ajuste a base.
+- Em Bioma, abra Catálogo de biomas, pesquise uma categoria, nome ou ID e clique no cartão para escolher o pincel. As ilustrações são esquemáticas.
+- Em Vegetação selecione Misto e abra o editor. Adicione espécies das duas listas e defina Pesos por bioma para cada espécie, por exemplo forest=5,plains=1,desert=0. Use os IDs do catálogo. Biomas omitidos usam o peso geral. Com soma zero o local fica sem árvore. Editar a geometria de uma família Vanilla a converte em procedural.
+- Em novos projetos do menu, AcomodarRochedos ajusta a parte exposta à altura central e TentativasCaidosPct começa em 3. Os ajustes ficam em Geologia e mundo vivo.
+- Para rios novos o plano global é o teto. Em piso Y 90 e plano 63 o topo molhado é o bloco Y 62. Em piso seco Y 45 ele fica em 45. O editor orienta o perfil da ponta mais alta para a mais baixa. Lagos usam uma cota comum limitada pelo entorno. Evite trajetórias que retornem sobre si, confira o alcance e ajuste a inclinação. Uma estrada em água ganha tabuleiro e pode usar apoio de madeira para cascalho e areia.
+- Aguarde o término da exportação. Se uma cópia anterior foi aberta durante a gravação, exporte de novo para uma pasta livre e mantenha o original. Dentro dos limites do projeto o exportador escreve todos os chunks. Com exterior vazio ativado, além da borda o jogo pode mostrar vazio.
 
 ## O que experimentar
 
 - Em Visualização, use Árvores, Rasteiras e Pedras e troncos caídos para limpar a paisagem 2D ou 3D. A preferência é local e não vai para o arquivo. Para excluir efetivamente vegetação, use a camada Vegetação. Árvores personalizadas caídas pertencem à espécie pintada. Os troncos gerados como decoração pertencem ao terceiro filtro.
 - Em Mundo → Geologia e mundo vivo, use AcimaDoMar para indicar quantos blocos acima do mar iniciam a redução automática. AtenuacaoAltitude regula a redução de 0 a 100. PenalidadeDeclive reforça a seleção em encostas. ProfundidadeLagoAlto limita a lâmina em bacias altas. Use Gerar com semente fixa para comparar e preserve o original em outro arquivo.
 - Nas formações, TentativasCaidosPct define a porcentagem de locais elegíveis para o segundo sorteio CaidosPorMil. DistanciaCaidos controla a separação das origens e MaxCaidos64 o limite por área de 64 × 64. Zere CaidosPorMil para desligar a decoração. Para exemplares pintados edite Caídas na espécie.
-- Para rios e lagos de superfície desenhe em 2D e solte o botão. A janela mostra em azul as células molhadas e em laranja a faixa total de adaptação. Confira os máximos de corte e aterro. Voltar descarta o traçado, Aplicar registra a edição. Em terrenos altos com plano baixo a intervenção pode alcançar centenas de blocos. Aproxime o plano da altitude local para limitar o alcance. Um laço estreito, estradas e limites Y podem bloquear a transição. A água subterrânea segue o modo protegido anterior.
+- Para rios e lagos de superfície desenhe em 2D e solte o botão. A janela mostra em azul as células molhadas e em laranja a faixa total de adaptação. Confira os máximos de corte e aterro. Voltar descarta o traçado, Aplicar registra a edição. Em terrenos altos com plano baixo a intervenção pode alcançar centenas de blocos. Aproxime o plano da altitude local para limitar o alcance. Se a máscara ou a faixa Y cortar a intervenção, aceite a ampliação para esta operação ou volte e ajuste a seleção. A água subterrânea segue o modo protegido anterior.
 - Os projetos TaludeRio e TaludeLago do portátil mostram a transição entre patamares Y 78 e Y 120. O plano da água é 63 e o fundo central fica em 57. Use o corte vertical em Z zero. Os traços antigos de água preservam o algoritmo anterior. Repinte para usar a adaptação nova.
 - SpawnX e SpawnZ indicam a posição desejada. Reserve chão seco 3 × 3 com dois blocos de ar no centro. A exportação busca outra posição se necessário. Se a busca falhar, ajuste o terreno. O destino só é efetivado após a conferência da cobertura regional.
 
@@ -43,12 +54,12 @@ A coluna direita edita o integrante selecionado na lista Mistura do pincel. Conf
 
 ## Limites e compatibilidade
 
-O modo Vanilla usa modelos próprios de oito famílias com blocos Vanilla. Não reproduz os geradores internos do jogo. As raízes são superficiais. Um exemplar acima de Y 319 ou fora do projeto é descartado. O laço, o piso, a hidrografia, estradas e ocupação podem podar ou excluir exemplares. Modelos grandes e densos exigem mais memória. Projetos antigos são legíveis, mas a vegetação é recalculada pelo novo motor. Os mundos antigos já exportados que acompanham o ZIP ilustram versões anteriores. Use Arboreto para comparar a floresta com a edição 0.4.
+O modo Vanilla usa modelos próprios de oito famílias com blocos Vanilla. Não reproduz os geradores internos do jogo. As raízes são superficiais. Um exemplar acima de Y 319 ou fora do projeto é descartado. O laço, o piso, a hidrografia, estradas e ocupação podem podar ou excluir exemplares. Modelos grandes e densos exigem mais memória. Projetos antigos são legíveis, mas a vegetação é recalculada pelo novo motor. Use Arboreto para comparar as espécies.
 ## Trabalhar com água
 
 - Rio • Arraste o percurso com o botão esquerdo. Meia largura é o raio do canal em blocos. Margem define a faixa externa adicional. O plano da água é fixo por traço. Para terrenos elevados, escolha uma cota próxima ao piso.
 - Lago • Clique para uma área circular ou arraste para formar uma área irregular. Para indicar Y absoluto desmarque Usar plano global. O editor calcula uma faixa de adaptação pela diferença de altitude e inclinação. A largura configurada é o mínimo da faixa, e define a área de material da margem.
-- Em ambas as ferramentas o laço limita a região e a ponta quadrada altera o contorno. Os campos Y restringem as colunas editáveis. Os seletores Leito e Margem definem os blocos de superfície. Estradas existentes ficam protegidas. A água natural já presente é mantida.
+- Em ambas as ferramentas o laço limita a região e a ponta quadrada altera o contorno. Os campos Y restringem as colunas editáveis. Os seletores Leito e Margem definem os blocos de superfície. Cruzamentos de superfície podem transformar estradas em pontes e recalcular água já existente.
 - A profundidade de 1 a 16 é o máximo. A inclinação é expressa em blocos verticais por cem horizontais. Com raio 8 e inclinação de 50%, o centro pode atingir quatro blocos de profundidade. Aumente o raio ou a inclinação se o centro ficar raso. A margem externa permite a transição do nível do lago até a superfície. No rio ela define a faixa de material junto ao canal.
 - Suavizar • Raio limita onde agir. Intensidade controla quanto da correção local aplicar. Preservar Y elevado reduz a influência de vizinhos com alturas muito diferentes. Comece com 70% de intensidade e 75% de preservação. O máximo é quatro blocos por passada. O painel inferior mostra o Y do piso e o da água.
 - Para inspecionar, alterne entre Paisagem, Altitude e curvas, Drenagem e Corte horizontal. A vista isométrica representa o topo da água. O corte permite conferir o fundo.
@@ -99,6 +110,7 @@ As camadas ativas alteram a exportação. A cor da máscara indica intensidade d
 - Mode usa 0 sobrevivência, 1 criativo, 2 aventura ou 3 espectador. Difficulty usa 0 pacífico a 3 difícil. SpawnX e SpawnZ devem ficar dentro do mapa. O programa procura um local seco próximo. Evite mapas totalmente alagados.
 - Border ativa a borda. Void controla a expansão do mundo principal. True usa plano vazio fora da área e desativa estruturas na geração. False permite terreno Vanilla e minérios além dos limites, com possíveis descontinuidades. A borda sozinha não impede a criação de chunks externos.
 - O arquivo de exemplo foi exportado em criativo com comandos, borda e exterior vazio. O cliente deverá recalcular a iluminação. Um save novo não inclui session.lock, criado pelo jogo ao abrir.
+
 
 
 

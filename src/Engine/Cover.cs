@@ -21,7 +21,7 @@ public partial class World
         bool Available(int x, int z)
         {
             if (x < -N / 2 || z < -N / 2 || x >= N / 2 || z >= N / 2) return false;
-            var c = At(x, z); return !c.Road && !c.River && !c.Edited && (c.BeforeWater == null || c.TransitionOnly) && c.H >= c.Water && Canopy[Index(x, z)] < c.H && c.Top is "grass_block" or "coarse_dirt" or "stone" or "andesite";
+            var c = At(x, z); return !c.Plain && !c.Road && !c.River && !c.Edited && (c.BeforeWater == null || c.TransitionOnly) && c.H >= c.Water && Canopy[Index(x, z)] < c.H && c.Top is "grass_block" or "coarse_dirt" or "stone" or "andesite";
         }
         void Place(int x, int z, int h, string id) { if (h > 319) return; int i = Index(x, z); CoverClass[i] = kind; Flora[Key(x, h, z)] = id; Canopy[i] = Max(Canopy[i], h); }
         for (int pass = 0; pass < 2; pass++) for (int z = -N / 2; z < N / 2; z++)
@@ -44,7 +44,9 @@ public partial class World
                             double q = r * r * (.88 + .32 * Noise((x + i) * .63, (z + j) * .63, 898)) - i * i - j * j * (1 + (a % 5) * .2) + .55 * i * j; int ground = At(x + i, z + j).H;
                             if (q < 0 || !Available(x + i, z + j) || Abs(ground - c.H) > 1) continue;
                             BuriedRock[Index(x + i, z + j)] = mixtures[v.Pedras].Pick(.5 + .7 * Noise((x + i) * .3, (z + j) * .3, 882));
-                            for (int t = 0; t < 1 + (int)(Sqrt(q) * .74); t++) Place(x + i, z + j, ground + 1 + t, mixtures[v.Pedras].Pick(.5 + .7 * Noise((x + i) * .3, (z + j) * .3, 882, t * .4)));
+                            int crown = 1 + (int)(Sqrt(q) * .74);
+                            if (v.AcomodarRochedos) crown = Max(0, crown + c.H - ground - (q < r * r * .26 ? 1 : 0));
+                            for (int t = 0; t < crown; t++) Place(x + i, z + j, ground + 1 + t, mixtures[v.Pedras].Pick(.5 + .7 * Noise((x + i) * .3, (z + j) * .3, 882, t * .4)));
                         }
                     }
                     else if (P.ForestEnabled && Hash(P.Seed, x, z, 953) % 100 < Clamp(v.TentativasCaidosPct, 0, 100) && Hash(P.Seed, x, z, 954) % 1000 < v.CaidosPorMil && quotas.GetValueOrDefault((x >> 6, z >> 6)) < v.MaxCaidos64 && Spaced(x, z))
@@ -68,6 +70,8 @@ public partial class World
         }
     }
 }
+
+
 
 
 

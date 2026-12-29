@@ -13,7 +13,7 @@ public partial class Java1201 : IExporter
         n.Big("LastPlayed", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); n.Big("Time", 1000); n.Big("DayTime", 1000);
         var (x, y, z) = SafeSpawn(w); n.Num("SpawnX", x); n.Num("SpawnZ", z); n.Num("SpawnY", y);
         if (p.Border) { n.Real("BorderCenterX", 0); n.Real("BorderCenterZ", 0); n.Real("BorderSize", p.N); n.Real("BorderSizeLerpTarget", p.N); }
-        n.Begin("GameRules"); n.Str("spawnRadius", "0"); n.End();
+        n.Begin("DragonFight"); n.Byte("NeedsStateScanning", 1); n.Byte("DragonKilled", 0); n.Byte("PreviouslyKilled", 0); n.End(); n.Begin("GameRules"); n.Str("spawnRadius", "0"); n.End();
         n.Begin("DataPacks"); n.List("Enabled", 1, 8); n.Text("vanilla"); n.List("Disabled", 0, 8); n.End();
         n.Begin("WorldGenSettings"); n.Big("seed", p.Seed); n.Byte("generate_features", p.Void ? 0 : 1); n.Byte("bonus_chest", 0); n.Begin("dimensions");
         foreach (string dim in new[] { "overworld", "the_nether", "the_end" })
@@ -33,7 +33,7 @@ public partial class Java1201 : IExporter
             n.End(); n.End();
         }
         n.End(); n.End(); n.End(); n.End();
-        using var file = File.Create(Path.Combine(path, "level.dat")); using var gz = new GZipStream(file, CompressionLevel.Optimal); gz.Write(n.ToArray());
+        using var file = File.Create(Path.Combine(path, "level.pending")); using var gz = new GZipStream(file, CompressionLevel.Optimal); gz.Write(n.ToArray());
     }
     static byte[] Chunk(IWorld w, int cx, int cz)
     {
@@ -76,7 +76,7 @@ public partial class Java1201 : IExporter
         try
         {
             foreach (var d in new[] { "region", "entities", "poi", "data" }) Directory.CreateDirectory(Path.Combine(tmp, d));
-            Level(w, tmp, Path.GetFileName(path));
+            token.ThrowIfCancellationRequested();
             int m = w.P.N / 32, done = 0;
             var chunks = from z in Enumerable.Range(-m, 2 * m) from x in Enumerable.Range(-m, 2 * m) group (x, z) by (rx: x >> 5, rz: z >> 5);
             foreach (var g in chunks)
@@ -99,11 +99,18 @@ public partial class Java1201 : IExporter
             }
             token.ThrowIfCancellationRequested();
             ValidateCoverage(tmp, m, token);
-            token.ThrowIfCancellationRequested(); Directory.Move(tmp, path); progress?.Report(100);
+            // Minecraft discovers a save from level.dat. Never expose that name in staging.
+            Level(w, tmp, Path.GetFileName(path));
+            token.ThrowIfCancellationRequested();
+            Directory.Move(tmp, path);
+            File.Move(Path.Combine(path, "level.pending"), Path.Combine(path, "level.dat"));
+            progress?.Report(100);
         }
         catch { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); throw; }
     }
 }
+
+
 
 
 

@@ -4,7 +4,7 @@ namespace Vertente;
 public record Stage(string Id, string[] Requires, Action<World> Run);
 public partial class World : IColumnWorld
 {
-    public int ColumnTop(int x, int z) => Max(Vertical.Surface(At(x, z)), Canopy[Index(x, z)]);
+    public int ColumnTop(int x, int z) => Max(Bridges.TryGetValue(Index(x, z), out var span) ? span.Y : -65, Max(Vertical.Surface(At(x, z)), Canopy[Index(x, z)]));
     public Project P { get; }
     public int N => P.N;
     public Cell[] Map;
@@ -127,6 +127,7 @@ public partial class World : IColumnWorld
         c.Trees = c.Biome switch { "forest" or "jungle" or "taiga" or "birch_forest" or "snowy_taiga" => P.Trees, _ => P.Trees / 6 }; if (P.RegionalTerrain) c.Trees = Grove(x, z, c);
     }
 }
+
 
 
 

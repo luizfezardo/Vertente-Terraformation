@@ -1,6 +1,15 @@
 # Histórico de versões
 
-## Em preparação • compilação interna 0.6.0
+## 0.7.0 • Windows x64
+
+- Publicação do level.dat após a validação das regiões, verificação de spawn e metadados DragonFight.
+- Relevo Avançado com nova deformação, nascentes e lagos altos opcionais.
+- Perfil adaptativo de rios e estradas, lagos nivelados, tabuleiros, prévia de cortes e ampliação consentida.
+- Mundo em branco com composição editável e geração por seleção.
+- Novas formas de árvores, biblioteca mista, pesos por bioma, acomodação de rochas e menos troncos caídos em novos mundos.
+- Ícones, catálogo pesquisável, controles básicos e avançados. Novo exemplo Cruzamento.
+
+## Compilação interna 0.6.0
 
 Continua a versão pública 0.4 com a base interna 0.5. Nenhuma tag pública criada.
 
@@ -43,6 +52,7 @@ Menu inicial, painéis contextuais, sementes fixas ou aleatórias, concentraçã
 ## 0.1 • Primeira distribuição
 
 Editor, motor de geração, armazenamento e exportação NBT e Anvil. Consulte Historico-0.1.md.
+
 
 
 

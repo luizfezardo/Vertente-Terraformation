@@ -14,7 +14,7 @@ partial class Studio : Form
     readonly FlowLayoutPanel bar = new() { Dock = DockStyle.Top, Height = 60, Padding = new(7), WrapContents = false, AutoScroll = true };
     readonly FlowLayoutPanel left = Column(226), right = Column(290);
     readonly PropertyGrid grid = new() { Width = 229, Height = 423, ToolbarVisible = false, HelpVisible = false, ViewBackColor = bg, ViewForeColor = Color.White, LineColor = panel, PropertySort = PropertySort.Alphabetical };
-    readonly Picker material = Combo("gravel", "dirt_path", "coarse_dirt", "oak_planks", "mud_bricks", "deepslate", "cobblestone", "stone_bricks", "andesite", "dirt", "grass_block", "sand", "snow_block"), ore = Combo("iron_ore", "diamond_ore", "gold_ore", "coal_ore", "redstone_ore", "lapis_ore", "emerald_ore", "copper_ore"), host = Combo("*", "stone", "deepslate", "granite", "andesite", "diorite"), biome = Combo("forest", "plains", "taiga", "desert", "badlands", "ocean", "river", "jungle", "savanna", "meadow", "cherry_grove", "snowy_plains");
+    readonly Picker material = Combo("gravel", "dirt_path", "coarse_dirt", "oak_planks", "mud_bricks", "deepslate", "cobblestone", "stone_bricks", "andesite", "dirt", "grass_block", "sand", "snow_block"), ore = Combo("iron_ore", "diamond_ore", "gold_ore", "coal_ore", "redstone_ore", "lapis_ore", "emerald_ore", "copper_ore"), host = Combo("*", "stone", "deepslate", "granite", "andesite", "diorite"), biome = Combo(BiomeIds);
     readonly NumericUpDown radius = Num(1, 180, 8), power = Num(1, 100, 45), low = Num(-64, 319, -64), high = Num(-64, 319, 319), depth = Num(0, 380, 5), size = Num(1, 32, 5), slice = Num(-64, 319, 10);
     readonly CheckBox square = new() { Text = "Ponta quadrada", AutoSize = true };
     string tool = "Elevar";
@@ -52,7 +52,8 @@ partial class Studio : Form
         Btn(bar, "Girar", () => { atlas.Three = true; atlas.Rotation++; atlas.Render(); });
         Btn(left, "Ajustar vista", atlas.Fit, 180);
         left.Controls.Add(LabelOf("MÓDULOS", 120));
-        foreach (string id in new[] { "Elevar", "Baixar", "Nivelar", "Suavizar", "Material", "Bioma", "Vegetação", "Rio", "Lago", "Minério", "Apagar veio", "Estrada", "Laço" }) buttons.Add(Btn(left, id, () => Choose(id), 180));
+        foreach (string id in new[] { "Elevar", "Baixar", "Nivelar", "Suavizar", "Material", "Bioma", "Vegetação", "Rio", "Lago", "Minério", "Apagar veio", "Estrada", "Laço" }) { var button = Btn(left, id, () => Choose(id), 180); button.Image = ToolIcon(id); button.ImageAlign = ContentAlignment.MiddleLeft; buttons.Add(button); }
+        Btn(left, "Gerar área do laço", GenerateArea, 180);
         Btn(left, "Limpar laço", () => { atlas.Selection.Clear(); atlas.Invalidate(); }, 112);
         Btn(left, "Importar PNG", Import, 112);
         Btn(left, "Recuperar", () => Change(Store.Load(recovery), true), 112);
@@ -64,12 +65,16 @@ partial class Studio : Form
         CheckBox lines = new() { Text = "Grade de chunks", AutoSize = true }; lines.CheckedChanged += (_, _) => { atlas.Grid = lines.Checked; atlas.Render(); }; right.Controls.Add(lines); PreviewFilters();
         right.Controls.Add(LabelOf("PINCEL")); Row("Raio", radius); radius.ValueChanged += (_, _) => atlas.Radius = (int)radius.Value; Row("Força / densidade", power); Row("Y mínimo", low); Row("Y máximo", high); right.Controls.Add(square);
         right.Controls.Add(LabelOf("Minério • rocha hospedeira")); right.Controls.Add(ore); right.Controls.Add(host); Row("Profundidade ≥", depth); Row("Até profundidade", maxDepth); Row("Suavização %", soft); Row("Escala do veio", size); right.Controls.Add(tree); VegetationPanel();
-        right.Controls.Add(LabelOf("Material / estrada")); right.Controls.Add(material); right.Controls.Add(LabelOf("Bioma")); right.Controls.Add(biome);
+        right.Controls.Add(LabelOf("Material / estrada")); right.Controls.Add(material); right.Controls.Add(LabelOf("Bioma")); right.Controls.Add(biome); var atlasButton = Btn(right, "Catálogo de biomas", () => Catalog(biome), 225); waterControls[atlasButton] = "Bioma";
         WaterPanel(); right.Controls.Add(LabelOf("MUNDO   /   aplicar com Gerar"));
         var preset = Combo("Personalizado", "Campos temperados", "Cordilheiras alpinas", "Arquipélagos tropicais", "Continentes realistas", "Florestas densas", "Desertos", "Taiga", "Terrenos vulcânicos", "Cânions", "Planícies medievais", "Ilhas de sobrevivência"); right.Controls.Add(preset);
         preset.SelectedIndexChanged += (_, _) => { Preset(preset.SelectedIndex); settings.PresetName = preset.Text; };
         Btn(right, "Sortear semente", () => { settings.Seed = Random.Shared.NextInt64(); grid.Refresh(); }, 225);
-        Btn(right, "Geologia e mundo vivo", () => NaturePanel(settings), 225); right.Controls.Add(grid); Btn(right, "Aplicar e gerar", Generate, 225);
+        Btn(right, "Geologia e mundo vivo", () => NaturePanel(settings), 225); Btn(right, "Solo do mundo em branco", () => BlankPanel(settings), 225);
+        var basic = new CheckBox { Text = "Configurações avançadas", AutoSize = true }; right.Controls.Add(basic);
+        basic.CheckedChanged += (_, _) => { grid.BrowsableAttributes = basic.Checked ? new System.ComponentModel.AttributeCollection(System.ComponentModel.BrowsableAttribute.Yes) : new System.ComponentModel.AttributeCollection(new System.ComponentModel.CategoryAttribute("Básicas")); grid.Refresh(); };
+        basic.Checked = true; basic.Checked = false;
+        right.Controls.Add(grid); Btn(right, "Aplicar e gerar", Generate, 225);
         atlas.Apply = PaintStroke; atlas.Inspect = pt => { if (cancel != null || atlas.W == null) return; var c = atlas.W.At(pt.X, pt.Y); status.Text = $"X {pt.X}    Z {pt.Y}    Y {c.H}   Água {(c.Water > c.H ? c.Water.ToString() : "—")}      {c.Biome}   /   {c.Top}      Fluxo {c.Flow}      {P.N} × {P.N}   {c.Ore?.Material} {c.Weight:0}%      {GC.GetTotalMemory(false) >> 20} MB     •   {tool}"; };
         Btn(bar, "Mundo", () => Choose("Mundo")); Btn(left, "Ajuda", HelpTable, 180); Layers(); Choose(tool); Shown += (_, _) => { if (Opacity > 0) Home(); };
         KeyDown += (_, e) =>
@@ -83,6 +88,8 @@ partial class Studio : Form
         FormClosing += (_, e) => { if (cancel != null) { cancel.Cancel(); e.Cancel = true; } else if (dirty) { var answer = MessageBox.Show("Salvar o projeto antes de sair?", "Vertente", MessageBoxButtons.YesNoCancel); if (answer == DialogResult.Yes) Save(); e.Cancel = answer == DialogResult.Cancel || answer == DialogResult.Yes && dirty; } };
     }
 }
+
+
 
 
 

@@ -33,13 +33,15 @@ public partial class World
     double Relief(int x, int z, double coast, out float land)
     {
         double u = x + P.Warp * Field(x / 157d, z / 157d, 510), v = z + P.Warp * Field(z / 157d, x / 157d, 520);
+        double bend = P.Warp * .42;
+        (u, v) = (u + bend * Field(u / 257, v / 257, 5711, 2), v + bend * Field(v / 231, u / 231, 5718, 2));
         (u, v) = (.921 * u - .389 * v, .389 * u + .921 * v);
         double scale = Clamp(P.RegionScale, 32, 4096);
         land = (float)Field((u - .41 * v) / scale, (v + .41 * u) / scale, 530, 4);
         double a = u / P.Scale, b = v / P.Scale;
         double province = Field(a * .72, b * .72, 541) + land * .58;
         double mountains = Clamp((province + .14) * 1.65, 0, 1);
-        double ridgeField = Field(a * 1.22, b * 1.22, 551, 4);
+        double ridgeField = Field(a * 1.22, b * 1.22, 551, 4) + .18 * Field(a * 2.2, b * 1.3, 5611, 2);
         double ridge = 1.065 - Sqrt(.004225 + ridgeField * ridgeField);
         double valley = Exp(-Pow(Field(a * .83, b * .83, 560) * 6, 2));
         double hills = Field(a * 1.47, b * 1.47, 570, 4);
@@ -80,4 +82,5 @@ public partial class World
         return Min(solid, Max(a, b) * 23);
     }
 }
+
 

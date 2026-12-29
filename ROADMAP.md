@@ -1,37 +1,39 @@
 # Roadmap do Vertente
 
-Versão atual: [0.5](https://github.com/luizfezardo/Vertente-Terraformation/releases/tag/v0.5.0). Próxima versão pública: **0.6 (planejada)**. Ainda sem data de lançamento.
+Versão atual: [0.6](https://github.com/luizfezardo/Vertente-Terraformation/releases/tag/v0.6.0). Próxima versão pública: **sem escopo e data definidos**.
 
-[Acompanhar a próxima versão](https://github.com/luizfezardo/Vertente-Terraformation/issues/2) · [Releases publicadas](https://github.com/luizfezardo/Vertente-Terraformation/releases) · [Changelog](CHANGELOG.md)
+[Releases publicadas](https://github.com/luizfezardo/Vertente-Terraformation/releases) · [Histórico](docs/versoes/README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/luizfezardo/Vertente-Terraformation/issues)
 
-## Próxima release — 0.6
+## Entregue na 0.6
 
-| Prioridade | Trabalho | Situação |
-|---|---|---|
-| P0 | Mapas grandes incompletos e spawn no ar | [Defeito confirmado, correção pendente](https://github.com/luizfezardo/Vertente-Terraformation/issues/1) |
-| P1 | Rios, lagos e estradas com terraformação adaptativa | Planejado |
-| P1 | Menos água automática em terrenos elevados | Planejado |
-| P2 | Relevo natural, árvores Vanilla/Procedural/Misto e rochas | Planejado |
-| P2 | Mundo em Branco e geração em área selecionada | Planejado |
-| P2 | Interface básica/avançada e catálogo visual de biomas | Planejado |
+| Trabalho | Situação |
+|---|---|
+| Mapas grandes incompletos e spawn | Correção publicada; quatro tamanhos abertos no cliente, 40.472 chunks conferidos estruturalmente |
+| Rios, lagos e estradas adaptativos | Implementados e testados estruturalmente |
+| Menos água automática em terrenos elevados | Implementado; cinco cenários de comparação |
+| Relevo e árvores Vanilla/Procedural/Misto | Implementados |
+| Mundo em Branco e geração em área selecionada | Implementados |
+| Interface básica/avançada e catálogo de biomas | Implementados |
 
-### Em desenvolvimento
-Nenhuma implementação desta release foi confirmada ainda. Os estados serão atualizados conforme houver progresso verificável.
+[Notas completas da 0.6](docs/versoes/0.6.md) · [Acompanhamento da release](https://github.com/luizfezardo/Vertente-Terraformation/issues/2)
 
-### Critérios para liberar
-- [ ] Validar mapas 512, 1024 e 2048 no cliente Minecraft Java 1.20.1, incluindo interior, bordas, cantos, spawn, iluminação, água e vegetação.
-- [ ] Testar a instalação e atualização do MSI.
-- [ ] Conferir edição de rios, estradas e árvores; testes de regressão e projetos antigos.
-- [ ] Publicar documentação atualizada, comparações e novos pacotes.
+## Pendências de validação
+
+- [ ] Confirmar a abertura do exemplo Cruzamento, a ponte e a alteração final de metadados DragonFight no cliente Java 1.20.1.
+- [ ] Testar fluidos e interações entre traçados sobrepostos, vista 3D de mapas grandes, projetos densamente editados e exploração de bordas e interior no jogo.
+- [ ] Testar a instalação e atualização real do MSI.
+- [ ] Reexportar projetos afetados por exportações antigas incompletas, quando necessário.
 
 ## Histórico
 
 | Versão | Entregue |
 |---|---|
-| [0.5](docs/versoes/0.5.md) | Melhorias em hidrografia manual, mapas grandes e filtros de vegetação; falhas restantes registradas acima. |
+| [0.6](docs/versoes/0.6.md) | Exportação segura, mundo em branco, hidrografia adaptativa, novo catálogo e vegetação. |
+| [0.5](docs/versoes/0.5.md) | Melhorias em hidrografia manual, mapas grandes e filtros de vegetação. |
 | [0.4](docs/versoes/0.4.md) | Motores Legado/Avançado, drenagem, árvores e geologia. |
 | [0.3](docs/versoes/0.3.md) | Ferramentas independentes de rio/lago e suavização. |
 | [0.2](docs/versoes/0.2.md) | Interface contextual, camadas e projetos. |
 | [0.1](docs/versoes/0.1.md) | Primeira versão desktop. |
 
-As datas de publicação e os downloads ficam nas Releases. O roadmap indica intenções, não garantias de lançamento ou recursos já disponíveis.
+Os planos futuros serão documentados quando definidos.
+

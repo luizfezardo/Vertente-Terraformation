@@ -6,9 +6,25 @@ public partial class World
 
     void Replay()
     {
+        if (P.Blank)
+        {
+            var areas = P.Strokes.Where(s => s.Tool == "Gerar área" && s.Area != null).ToArray();
+            int y = Clamp(P.BaseY, -60, 295);
+            Rows((x, z) =>
+            {
+                if (areas.Any(a => Within(a.Area, x, z))) return;
+                Map[Index(x, z)] = new Cell { Plain = true, H = y, Elevation = y, Top = P.BaseTop, Biome = P.BaseBiome, Water = -65, Heat = P.Heat, Wet = P.Wet, Flow = 1 };
+            });
+        }
         for (int i = 0; i < P.Strokes.Count;)
         {
             var s = P.Strokes[i];
+            if (s.Tool == "Gerar área") { i++; continue; }
+            if (s.Tool == "Estrada" && s.WaterSettings?.Grade == true)
+            {
+                int from = i++; while (i < P.Strokes.Count && P.Strokes[i].Pass == s.Pass && P.Strokes[i].Tool == s.Tool) i++;
+                if (P.RoadsEnabled) ApplyCorridor(s, Corridor(P.Strokes.GetRange(from, i - from), options.CancellationToken)); continue;
+            }
             if (s.Tool is "Rio" or "Lago" or "Suavizar")
             {
                 int first = i++;
@@ -17,7 +33,7 @@ public partial class World
             }
             if (s.Tool != "Estrada") { Paint(s); i++; continue; }
             int start = i; List<int> heights = [];
-            while (i < P.Strokes.Count && P.Strokes[i].Tool == "Estrada")
+            while (i < P.Strokes.Count && P.Strokes[i].Tool == "Estrada" && P.Strokes[i].WaterSettings?.Grade != true)
             {
                 var point = P.Strokes[i++]; var cell = At(point.X, point.Z); heights.Add(Max(cell.Water, cell.H));
             }
@@ -75,15 +91,20 @@ public partial class World
     public string Block(int x, int y, int z)
     {
         ref var c = ref Map[Index(x, z)]; int depth = c.H - y;
+        if (c.Road && Bridges.TryGetValue(Index(x, z), out var span))
+        {
+            if (span.Y == y) return span.Material;
+            if (span.Y == y + 1 && span.Material is "sand" or "gravel") return "oak_planks";
+        }
         if (depth < 0) return y <= c.Water ? "water" : y <= Canopy[Index(x, z)] && Flora.TryGetValue(Key(x, y, z), out var tree) ? tree : "air";
         if (y == -64) return "bedrock"; if (depth == 0) return BuriedRock.GetValueOrDefault(Index(x, z), c.Top);
         if (c.TunnelTop is int roof && y <= roof && y > c.TunnelBottom) return "water";
         if (c.TunnelBottom == y) return c.Lining ?? "stone";
         if (c.TunnelTop + 1 == y) return "stone";
-        if (!Advanced && depth < 4) return c.Top == "sand" ? "sandstone" : "dirt";
-        if (Advanced && Density(x, y, z, c) < 0 && !Sealed(x, y, z)) return y < -48 ? "water" : "air";
-        if (!Advanced && P.Caves && !Sealed(x, y, z) && y > -60 && depth > 7 && Abs(Noise(x / 24d, z / 24d, 91, y / 16d)) < .115 && Abs(Noise(x / 29d, z / 29d, 92, y / 18d)) < .2) return y < -48 ? "water" : "air";
-        string rock = Advanced ? Lithology(x, y, z, depth) : y < 0 ? "deepslate" : ((int)(y + 12 * Noise(x / 44d, z / 44d, 99) + 20) / 9 % 8) switch { 1 => "granite", 4 => "andesite", 6 => "diorite", _ => "stone" };
+        if (!c.Plain && !Advanced && depth < 4) return c.Top == "sand" ? "sandstone" : "dirt";
+        if (!c.Plain && Advanced && Density(x, y, z, c) < 0 && !Sealed(x, y, z)) return y < -48 ? "water" : "air";
+        if (!c.Plain && !Advanced && P.Caves && !Sealed(x, y, z) && y > -60 && depth > 7 && Abs(Noise(x / 24d, z / 24d, 91, y / 16d)) < .115 && Abs(Noise(x / 29d, z / 29d, 92, y / 18d)) < .2) return y < -48 ? "water" : "air";
+        string rock = c.Plain ? (depth < Clamp(P.Nature.EspessuraSolo, 1, 32) ? P.BaseSoil : P.BaseRock) : Advanced ? Lithology(x, y, z, depth) : y < 0 ? "deepslate" : ((int)(y + 12 * Noise(x / 44d, z / 44d, 99) + 20) / 9 % 8) switch { 1 => "granite", 4 => "andesite", 6 => "diorite", _ => "stone" };
         for (var deposit = c.Deposits; deposit != null; deposit = deposit.Next)
             if (deposit.Brush is Stroke s && y >= s.Min && y <= s.Max && depth >= s.Depth && depth <= s.MaxDepth && (s.Host == "*" || s.Host == rock))
             {
@@ -93,6 +114,9 @@ public partial class World
         return rock;
     }
 }
+
+
+
 
 
 

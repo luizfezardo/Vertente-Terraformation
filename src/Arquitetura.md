@@ -1,4 +1,18 @@
-# Vertente • compilação interna 0.6
+# Vertente • compilação interna 0.7
+
+## Dados e fluxo
+
+Core guarda Blank, a composição da base, Hydro.Grade e pesos por bioma junto às marcas. Engine.Replay recompõe a máscara de áreas procedurais e substitui as outras colunas pela base antes dos gestos. O custo do relevo inicial ainda é do mapa inteiro. O cache cobre a superfície anterior às edições. Flora e cobertura são recalculadas depois.
+
+Fields deforma o domínio das cristas do Avançado. Watershed distingue a drenagem das permissões de fontes e lagos altos. A referência conceitual de estágios, amostradores e paletas continua documentada em Terra.md. Esta edição usa implementação própria.
+
+Corridor calcula o perfil longitudinal e propaga a estação próxima em duas varreduras. A estrada combina envelopes de inclinação superior e inferior. O rio só desce ao longo da sequência de estações. O lago usa o mínimo da bacia amostrada. Uma interpolação cúbica relaciona a largura de transição ao desnível e ao gradiente escolhido. WaterPlan alimenta a prévia e a reaplicação determinística. Bridges indexa os pisos elevados e Block e ColumnTop incluem o tabuleiro. Os traços antigos conservam o interpretador anterior com fallback de conflito nos taludes.
+
+NativeCrown e BranchingTree produzem voxels. A seleção mista usa pesos inteiros por bioma e chave por posição. Cover pode embutir a franja do rochedo no chão. Os filtros do Atlas permanecem locais.
+
+Java1201 grava arquivos regionais, confere cobertura, prepara level.pending, move o diretório e renomeia o metadado para level.dat por último. Guard observa a visibilidade durante o progresso. Bench relê os setores, seções e mapas de altura. Release07 cobre base, traçados, confluência, rochas e ponte.
+
+## Histórico técnico da 0.6
 
 ## Alterações do núcleo
 
@@ -45,4 +59,5 @@ Implementação original. Nenhum código, configuração, modelo, textura ou ass
 ## Verificação
 
 Execute a suíte descrita em README.md. O segundo argumento opcional é a pasta de relatórios Vanilla gerados localmente. Use Vertente.exe --study seguido de uma pasta vazia para gravar CSV e rasters. Use --smoke com uma pasta de teste contendo os projetos distribuídos para gerar capturas. Ambas as opções escrevem arquivos com nomes fixos. O leitor independente confere paletas, propriedades, biomas, seções e posições contra o mundo em memória. Esse teste detecta divergência entre geração e serialização. Ele não simula a física do jogo.
+
 

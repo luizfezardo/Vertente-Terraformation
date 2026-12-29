@@ -43,10 +43,12 @@ public partial class World
         {
             bed[i] = Map[i].H; water[i] = level[i] > bed[i] ? level[i] : -65;
             double altitude = exposure(level[i]);
-            if (altitude > 0 && water[i] > bed[i])
+            bool high = level[i] > P.Sea + Clamp(cfg.AcimaDoMar, 0, 300);
+            if (high && !cfg.LagosAltos) water[i] = -65;
+            if (high && water[i] > bed[i])
             {
                 int cap = Clamp(cfg.ProfundidadeLagoAlto, 0, 20);
-                int lowered = level[i] - (int)Ceiling(altitude * 2.5);
+                int lowered = level[i] - Max(1, (int)Ceiling(altitude * 2.5));
                 water[i] = cap == 0 || lowered <= bed[i] ? -65 : lowered;
                 if (water[i] > bed[i]) bed[i] = Max(bed[i], lowered - cap);
             }
@@ -56,13 +58,13 @@ public partial class World
             double basin = (At(x + 8, z).Elevation + At(x - 8, z).Elevation + At(x, z + 8).Elevation + At(x, z - 8).Elevation) * .25 - Map[i].Elevation;
             double slope = Clamp(cfg.PenalidadeDeclive, 0, 100) * .01 * Max(0, gradient * .25 - .4);
             double threshold = P.Flow * (1 + altitude * altitude * 3 + Min(1, altitude) * (slope + Max(0, -basin)));
-            centers[i] = Map[i].Flow >= threshold;
+            centers[i] = Map[i].Flow >= threshold && (!high || cfg.NascentesAltas && gradient < 5 && basin > 0);
         }
         for (int i = 0; i < n; i++)
         {
             if (!centers[i]) continue;
             int r = Clamp((int)Round(Sqrt(Map[i].Flow / (double)P.Flow) * Clamp(P.Nature.LarguraFluvial, 25, 240) * .0055), 1, 5);
-            if (exposure(level[i]) > 0) r = Min(r, exposure(level[i]) > .75 ? 1 : 2);
+            if (level[i] > P.Sea + cfg.AcimaDoMar) r = 0; else if (level[i] > P.Sea + cfg.AcimaDoMar * .65) r = Min(1, r);
             for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++)
             {
                 int d2 = dz * dz + dx * dx;
@@ -81,6 +83,7 @@ public partial class World
         if (Trace) { Route = parent; Fill = level; Channels = centers; }
     }
 }
+
 
 
 

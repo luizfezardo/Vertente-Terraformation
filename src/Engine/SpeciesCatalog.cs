@@ -5,7 +5,7 @@ public static class SpeciesCatalog
     public static Species Vanilla(string family)
     {
         if (!Palette.Families.Contains(family)) family = "oak";
-        var s = new Species { Name = family, Trunk = family + "_log", Branch = family + "_log", Root = family + "_wood", Leaves = family + "_leaves", Min = 4, Max = 7, Lean = 0, Branches = 0, Roots = 0, Crown = 5, Height = 4, Density = 98, Jitter = 10 };
+        var s = new Species { Name = family, Family = family, Trunk = family + "_log", Branch = family + "_log", Root = family + "_wood", Leaves = family + "_leaves", Min = 4, Max = 7, Lean = 0, Branches = 0, Roots = 0, Crown = 5, Height = 4, Density = 98, Jitter = 10 };
         switch (family)
         {
             case "spruce": s.Min = 7; s.Max = 12; s.Shape = CrownShape.Cone; s.Height = 8; s.Crown = 6; break;
@@ -26,3 +26,4 @@ public static class SpeciesCatalog
  new(){Name="Arbusto",Min=1,Max=2,Crown=5,Height=3,Branches=0,Roots=0,Leaves="azalea_leaves:4,flowering_azalea_leaves:1"},
  new(){Name="Árvore morta",Dead=100,Trunk="stripped_oak_log",Branch="oak_wood",Branches=6}];
 }
+

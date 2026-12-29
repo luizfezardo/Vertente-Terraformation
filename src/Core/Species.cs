@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Vertente;
 
 public enum CrownShape { Oval, Cone, Colunar, Pendente, Achatada }
-public enum PlantMode { Automático, Vanilla, Procedural }
+public enum PlantMode { Automático, Vanilla, Procedural, Misto }
 public sealed class Species
 {
     [Category("1 • Identidade"), DisplayName("Nome")] public string Name { get; set; } = "Carvalho";
@@ -28,11 +28,24 @@ public sealed class Species
     [Category("6 • Paletas"), DisplayName("Galhos")] public string Branch { get; set; } = "oak_log";
     [Category("6 • Paletas"), DisplayName("Raízes")] public string Root { get; set; } = "oak_wood";
     [Category("6 • Paletas"), DisplayName("Folhas")] public string Leaves { get; set; } = "oak_leaves";
+    [Browsable(false)] public string? Family { get; set; }
+    [Category("1 • Identidade"), DisplayName("Pesos por bioma"), Description("Exemplo: forest=8,plains=1,desert=0. Biomas omitidos usam o peso geral.")]
+    public string Weights { get; set; } = "";
+    public int Chance(string id)
+    {
+        foreach (var part in Weights.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var values = part.Split('=', StringSplitOptions.TrimEntries);
+            if (values.Length != 2 || !int.TryParse(values[1], out int n) || n < 0 || n > 1000) throw new ArgumentException("Use forest=8,plains=1 com pesos de 0 a 1000.");
+            if (id == values[0]) return n;
+        }
+        return Weight;
+    }
     public Species Copy() => (Species)MemberwiseClone();
     public override string ToString() => $"{Name}   × {Weight}";
     public void Validate()
     {
-        if (string.IsNullOrWhiteSpace(Name) || Weight is < 1 or > 1000 || Min < 1 || Max < Min || Max > 383 || Width is < 1 or > 6 || Roots is < 0 or > 16 || Branches is < 0 or > 48 || Length is < 1 or > 32 || Forks is < 0 or > 6 || Crown is < 1 or > 40 || Height is < 1 or > 64 || new[] { Curve, Lean, Density, Jitter, Dead, Fallen }.Any(n => n < 0 || n > 100) || Dead + Fallen > 100) throw new ArgumentException("Confira os parâmetros. Altura 1–383, espessura 1–6, raízes 0–16, galhos 0–48, comprimento 1–32, secundários 0–6, copa 1–40 × 1–64, peso 1–1000. Mortas + caídas ≤ 100%.");
+        _ = Chance("*"); if (string.IsNullOrWhiteSpace(Name) || Weight is < 1 or > 1000 || Min < 1 || Max < Min || Max > 383 || Width is < 1 or > 6 || Roots is < 0 or > 16 || Branches is < 0 or > 48 || Length is < 1 or > 32 || Forks is < 0 or > 6 || Crown is < 1 or > 40 || Height is < 1 or > 64 || new[] { Curve, Lean, Density, Jitter, Dead, Fallen }.Any(n => n < 0 || n > 100) || Dead + Fallen > 100) throw new ArgumentException("Confira os parâmetros. Altura 1–383, espessura 1–6, raízes 0–16, galhos 0–48, comprimento 1–32, secundários 0–6, copa 1–40 × 1–64, peso 1–1000. Mortas + caídas ≤ 100%.");
         foreach (string palette in new[] { Trunk, Branch, Root }) Palette.Parse(palette, false); Palette.Parse(Leaves, true);
     }
 }
@@ -73,4 +86,5 @@ public class Palette
     }
     public string Pick(Random r) { int t = r.Next(items[^1].End); foreach (var e in items) if (t < e.End) return e.Id; throw new InvalidOperationException(); }
 }
+
 

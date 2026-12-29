@@ -1,4 +1,4 @@
-# Vertente • 0.6 para Windows x64
+# Vertente • 0.7 para Windows x64
 
 Leia Manual.md para usar e STATUS.md para escopo e validação. A pasta Portatil é irmã desta pasta. Requer Windows moderno com winsqlite3.dll. Para desenvolvimento instale SDK .NET 10. Abra Vertente.sln no Visual Studio com suporte a .NET 10, projeto inicial Desktop, ou execute no PowerShell em uma cópia limpa.
 
@@ -28,5 +28,6 @@ Veja [Arquitetura.md](Arquitetura.md) para os motores, referências e comandos d
 Interação inspirada nos [controles do WorldPainter](https://www.worldpainter.net/trac/wiki/Controls). Referências de formatos e renderização incluem [Amulet-Anvil](https://github.com/Amulet-Team/Amulet-Anvil), [Chunky](https://github.com/chunky-dev/chunky) e [PrismarineJS](https://github.com/PrismarineJS/minecraft-data/blob/master/data/pc/1.20.1/version.json). Para ruído e drenagem foram consultados [FastNoiseLite](https://github.com/Auburn/FastNoiseLite), [Priority-Flood](https://arxiv.org/abs/1511.04463) e [D8](https://pro.arcgis.com/en/pro-app/2.8/help/analysis/raster-functions/flow-direction-raster-function.htm). Referências para evolução da flora incluem [Bridson](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf) e [Algorithmic Botany](https://www.algorithmicbotany.org/papers/longay.th2014.pdf). Os algoritmos desta edição são implementações próprias simplificadas.
 
 Distribuição com .NET 10, Microsoft.Data.Sqlite.Core 10.0.0 (MIT) e SQLitePCLRaw 2.1.11 (Apache-2.0). Consulte Licencas. SQLite usa a biblioteca do Windows. fNbt 1.0.0 (BSD-3-Clause) é exclusivo de testes. WiX 5.0.2 é ferramenta de compilação. Não há arquivos do jogo, texturas ou dependência de mods.
+
 
 

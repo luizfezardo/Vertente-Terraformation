@@ -15,6 +15,7 @@ public sealed class BranchingTree : ITreeGenerator
 {
     public TreeModel Generate(Species s, int seed)
     {
+        if (s.Family != null) return NativeCrown.Grow(s, seed);
         var rnd = new Random(seed);
         var trunk = Palette.Parse(s.Trunk, false); var branches = Palette.Parse(s.Branch, false);
         var roots = Palette.Parse(s.Root, false); var leaves = Palette.Parse(s.Leaves, true);
@@ -137,6 +138,7 @@ public sealed class BranchingTree : ITreeGenerator
         if (connected.Count < map.Count) foreach (var v in map.Keys.ToArray()) if (!connected.Contains(v)) map.Remove(v);
     }
 }
+
 
 
 

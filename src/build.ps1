@@ -20,7 +20,7 @@ try {
     }
     if (!(Test-Path ../Portatil/Nascentes.vertente)) {Copy-Item -LiteralPath ($demo+"-Nascentes.vertente") -Destination ../Portatil/Nascentes.vertente}
     if (!(Test-Path ../Portatil/Arboreto.vertente)) {Copy-Item -LiteralPath ($demo+"-Arboreto.vertente") -Destination ../Portatil/Arboreto.vertente}
-    foreach($name in 'Veredas','Varzea','TaludeRio','TaludeLago'){
+    foreach($name in 'Veredas','Varzea','TaludeRio','TaludeLago','Cruzamento'){
         $target="../Portatil/$name.vertente"
         if (!(Test-Path $target)) {Copy-Item -LiteralPath ($demo+"-$name.vertente") -Destination $target}
     }
@@ -30,6 +30,7 @@ try {
         if ($LASTEXITCODE) { throw "WiX" }
     }
 } finally { Pop-Location }
+
 
 
 

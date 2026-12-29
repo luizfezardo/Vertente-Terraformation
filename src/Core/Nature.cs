@@ -6,8 +6,8 @@ public enum Pattern { Manchas, Grãos, Faixas }
 public record Blend(string Blocks, int Scale = 8, Pattern Pattern = Pattern.Manchas);
 public partial class Project
 {
-    public Motor Motor { get; set; }
-    [System.Text.Json.Serialization.JsonIgnore, DisplayName("Plano da água Y")] public int Plano { get => Sea + 1; set => Sea = Math.Clamp(value, -58, 296) - 1; }
+    [Category("Básicas")] public Motor Motor { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore, Category("Básicas"), DisplayName("Plano da água Y")] public int Plano { get => Sea + 1; set => Sea = Math.Clamp(value, -58, 296) - 1; }
     [Browsable(false)] public NaturalSettings Nature { get; set; } = new();
 }
 public record NaturalSettings
@@ -50,11 +50,14 @@ public record NaturalSettings
     [Category("05 • Formações")] public int TentativasCaidosPct { get; set; } = 12;
     [Category("05 • Formações")] public int DistanciaCaidos { get; set; } = 18;
     [Category("05 • Formações")] public int MaxCaidos64 { get; set; } = 1;
+    [Category("06 • Drenagem automática")] public bool NascentesAltas { get; set; }
+    [Category("06 • Drenagem automática")] public bool LagosAltos { get; set; }
     [Category("06 • Drenagem automática")] public int AcimaDoMar { get; set; } = 24;
     [Category("06 • Drenagem automática")] public int AtenuacaoAltitude { get; set; } = 85;
     [Category("06 • Drenagem automática")] public int PenalidadeDeclive { get; set; } = 60;
     [Category("06 • Drenagem automática")] public int ProfundidadeLagoAlto { get; set; } = 2;
     [Category("05 • Formações")] public int RaioPedra { get; set; } = 3;
+    [Category("05 • Formações")] public bool AcomodarRochedos { get; set; }
 }
 public static class BlockSet
 {
@@ -62,5 +65,8 @@ public static class BlockSet
     public static readonly string[] Plants = "grass tall_grass fern large_fern dandelion poppy azure_bluet oxeye_daisy cornflower allium blue_orchid lily_of_the_valley".Split(' ');
     public static bool Plant(string id) => id.Contains('@') ? id.EndsWith("@lower") || id.EndsWith("@upper") : Array.IndexOf(Plants, id) >= 0;
 }
+
+
+
 
 

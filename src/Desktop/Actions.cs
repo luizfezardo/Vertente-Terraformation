@@ -58,7 +58,7 @@ partial class Studio
         string? snapshot = tool == "Vegetação" ? BrushSnapshot() : null; Point? last = null;
         foreach (var pt in atlas.Draft)
         {
-            var a = last ?? pt; int dx = pt.X - a.X, dz = pt.Y - a.Y; int steps = Math.Max(Math.Abs(dx), Math.Abs(dz)); int spacing = tool is "Rio" or "Lago" ? Math.Max(1, atlas.Radius / 4) : Math.Max(1, atlas.Radius / 2);
+            var a = last ?? pt; int dx = pt.X - a.X, dz = pt.Y - a.Y; int steps = Math.Max(Math.Abs(dx), Math.Abs(dz)); int spacing = tool is "Rio" or "Lago" or "Estrada" ? 1 : Math.Max(1, atlas.Radius / 2);
             if (last != null && steps < spacing) continue;
             for (int j = 0; j <= steps; j += spacing)
             {
@@ -71,7 +71,12 @@ partial class Studio
         }
         if (p.Strokes.Count != P.Strokes.Count)
         {
-            if (tool is "Lago" or "Rio" && atlas.W is World current && !await PreviewWater(current, p.Strokes.Skip(P.Strokes.Count).ToArray())) return;
+            if (tool is "Lago" or "Rio" or "Estrada" && atlas.W is World current)
+            {
+                var marks = p.Strokes.Skip(P.Strokes.Count).ToArray();
+                if (!await PreviewWater(current, marks)) return;
+                for (int i = 0; i < marks.Length; i++) p.Strokes[P.Strokes.Count + i] = marks[i];
+            }
             Change(p);
         }
     }
@@ -142,6 +147,8 @@ static class Entry
         Application.Run(window);
     }
 }
+
+
 
 
 

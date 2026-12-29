@@ -9,16 +9,17 @@ partial class Studio
     readonly TextBox biomeFilter = new() { Width = 220, BackColor = bg, ForeColor = Color.White, PlaceholderText = "forest,plains  •  vazio = todos" };
     readonly Label mixTitle = LabelOf("Seleção por ambiente");
     List<Species> native = [SpeciesCatalog.Vanilla("oak")], custom = SpeciesCatalog.Presets().Take(1).ToList();
+    List<Species> mixed = [SpeciesCatalog.Vanilla("birch"), SpeciesCatalog.Presets()[0]];
     string BrushSnapshot()
     {
-        var b = new ForestBrush { Mode = (PlantMode)tree.SelectedIndex, Mix = tree.SelectedIndex switch { 1 => native, 2 => custom, _ => [] }, Soils = soils.Text.Trim(), ClusterScale = (int)grove.Value, Spacing = (int)spacing.Value, Cluster = (int)cluster.Value, Clearings = (int)gaps.Value, MaxSlope = (int)slope.Value, Moisture = (int)humidity.Value, Biomes = biomeFilter.Text.Trim().Replace("minecraft:", "") };
+        var b = new ForestBrush { Mode = (PlantMode)tree.SelectedIndex, Mix = tree.SelectedIndex switch { 1 => native, 2 => custom, 3 => mixed, _ => [] }, Soils = soils.Text.Trim(), ClusterScale = (int)grove.Value, Spacing = (int)spacing.Value, Cluster = (int)cluster.Value, Clearings = (int)gaps.Value, MaxSlope = (int)slope.Value, Moisture = (int)humidity.Value, Biomes = biomeFilter.Text.Trim().Replace("minecraft:", "") };
         b.Validate(); return b.Encode();
     }
     void RestoreBrush(Project p)
     {
         var mark = p.Strokes.LastOrDefault(s => s.ForestData != null); if (mark?.ForestData == null) return;
         var b = ForestBrush.Read(mark.ForestData); b.Validate();
-        if (b.Mode == PlantMode.Vanilla) native = b.Mix; if (b.Mode == PlantMode.Procedural) custom = b.Mix;
+        if (b.Mode == PlantMode.Misto) mixed = b.Mix; if (b.Mode == PlantMode.Vanilla) native = b.Mix; if (b.Mode == PlantMode.Procedural) custom = b.Mix;
         grove.Value = b.ClusterScale; soils.Text = b.Soils; spacing.Value = b.Spacing; cluster.Value = b.Cluster; gaps.Value = b.Clearings; slope.Value = b.MaxSlope; humidity.Value = b.Moisture; biomeFilter.Text = b.Biomes; tree.SelectItem((int)b.Mode);
         radius.Value = mark.Radius; square.Checked = mark.Square; power.Value = Math.Clamp(mark.Power, 1, 100); low.Value = mark.Min; high.Value = mark.Max;
     }
@@ -40,7 +41,7 @@ partial class Studio
         var edit = Btn(right, "Editar espécies", () => EditSpecies(null), 220);
         void RefreshMix()
         {
-            var list = tree.SelectedIndex == 1 ? native : custom;
+            var list = tree.SelectedIndex == 1 ? native : tree.SelectedIndex == 3 ? mixed : custom;
             mixTitle.Text = tree.SelectedIndex == 0 ? "Seleção por ambiente" : $"{list.Count} na mistura   •   peso {list.Sum(s => s.Weight)}";
             edit.Text = tree.SelectedIndex == 1 ? "Espécies Vanilla e pesos" : "Editor procedural e biblioteca";
         }
@@ -53,8 +54,8 @@ partial class Studio
     string Library => Path.Combine(Path.GetDirectoryName(recovery)!, "Especies");
     void EditSpecies(string? test)
     {
-        bool vanilla = tree.SelectedIndex == 1;
-        var mix = (vanilla ? native : custom).Select(s => s.Copy()).ToList();
+        bool vanilla = tree.SelectedIndex == 1, both = tree.SelectedIndex == 3;
+        var mix = (vanilla ? native : both ? mixed : custom).Select(s => s.Copy()).ToList();
         using var f = Dialog(vanilla ? "Vertente   /   Mistura Vanilla" : "Vertente   /   Editor de espécies", 1080, 660);
         f.MaximizeBox = true; f.MinimumSize = new(930, 590); f.AutoScaleMode = AutoScaleMode.None;
         var leftCol = Column(242); leftCol.Dock = DockStyle.Left;
@@ -65,6 +66,7 @@ partial class Studio
         var library = List(178); var active = List(146);
         leftCol.Controls.Add(LabelOf(vanilla ? "VANILLA" : "BIBLIOTECA", 206)); leftCol.Controls.Add(library);
         foreach (var s in vanilla ? Palette.Families.Select(SpeciesCatalog.Vanilla) : SpeciesCatalog.Presets()) library.Items.Add(s);
+        if (both) foreach (var family in Palette.Families) library.Items.Add(SpeciesCatalog.Vanilla(family));
         var saved = new List<Species>();
         if (!vanilla && Directory.Exists(Library)) foreach (var path in Directory.GetFiles(Library, "*.json"))
         {
@@ -114,16 +116,16 @@ partial class Studio
         }
         else
         {
-            rightCol.Controls.Add(LabelOf("FORMA E MATERIAIS")); rightCol.Controls.Add(props);
-            props.PropertyValueChanged += (_, e) => { if (e.ChangedItem?.PropertyDescriptor?.Name is "Weight" or "Name") RedrawList(active.SelectedIndex); else Draw(); };
+            rightCol.Controls.Add(LabelOf(both ? "Pesos por bioma • forest=5" : "FORMA E MATERIAIS")); rightCol.Controls.Add(props);
+            props.PropertyValueChanged += (_, e) => { if (e.ChangedItem?.PropertyDescriptor?.Name is not ("Weight" or "Weights")) Selected().Family = null; if (e.ChangedItem?.PropertyDescriptor?.Name is "Weight" or "Name") RedrawList(active.SelectedIndex); else Draw(); };
             Btn(rightCol, "Editar paletas e pesos", () => { PaletteDialog(f, Selected()); props.Refresh(); Draw(); }, 280);
             rightCol.Controls.Add(new Label { Width = 285, Height = 42, Text = "Bloco:peso, bloco:peso. As frequências de árvores mortas e caídas somam até 100%." });
         }
         Btn(footer, "Galeria", () => Gallery(Selected(), null)); Btn(footer, "Regenerar", () => { variant++; Draw(); });
         Btn(footer, "Girar 90°", () => { preview.Turn++; preview.Invalidate(); });
-        Btn(footer, "Aplicar ao pincel", () => { foreach (var s in mix) s.Validate(); if (vanilla) native = mix; else custom = mix; tree.SelectItem(vanilla ? 1 : 2); f.Close(); }, 148).BackColor = Color.FromArgb(46, 109, 71);
+        Btn(footer, "Aplicar ao pincel", () => { foreach (var s in mix) s.Validate(); if (vanilla) native = mix; else if (both) mixed = mix; else custom = mix; tree.SelectItem(vanilla ? 1 : both ? 3 : 2); f.Close(); }, 148).BackColor = Color.FromArgb(46, 109, 71);
         footer.Controls.Add(details); RedrawList(0);
-        if (test != null) { f.Opacity = 0; f.Shown += (_, _) => { f.PerformLayout(); using Bitmap capture = new(f.Width, f.Height); f.DrawToBitmap(capture, new Rectangle(0, 0, f.Width, f.Height)); capture.Save(Path.Combine(test, vanilla ? "Vanilla.png" : "Especies.png")); f.Close(); }; }
+        if (test != null) { f.Opacity = 0; f.Shown += (_, _) => { f.PerformLayout(); using Bitmap capture = new(f.Width, f.Height); f.DrawToBitmap(capture, new Rectangle(0, 0, f.Width, f.Height)); capture.Save(Path.Combine(test, vanilla ? "Vanilla.png" : both ? "Misto.png" : "Especies.png")); f.Close(); }; }
         f.ShowDialog(this);
     }
     void PaletteDialog(Form parent, Species species)
@@ -146,6 +148,8 @@ partial class Studio
         Btn(col, "Confirmar paletas", () => { for (int i = 0; i < 4; i++) Palette.Parse(fields[i].Text, i == 3); species.Trunk = fields[0].Text; species.Branch = fields[1].Text; species.Root = fields[2].Text; species.Leaves = fields[3].Text; form.Close(); }, 200); form.ShowDialog(parent);
     }
 }
+
+
 
 
 

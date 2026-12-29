@@ -4,15 +4,20 @@ using System.IO.Compression;
 using Map = System.Collections.Generic.Dictionary<string, object>;
 partial class Reader
 {
-    public static void Benchmark(string dir, int n, bool legacy)
+    public static void Benchmark(string dir, int n, bool legacy, long seed = 934, bool old = false)
     {
         var sw = Stopwatch.StartNew();
-        var p = new Project { N = n, Motor = legacy ? Motor.Legado : Motor.Avançado, RegionalTerrain = true, Island = false, Seed = 934, Scale = 190, Relief = 58, Land = 3, Heat = 55, Wet = 50, Trees = 44 };
+        var p = new Project { N = n, Motor = legacy ? Motor.Legado : Motor.Avançado, RegionalTerrain = true, Island = false, Seed = seed, Scale = 190, Relief = 58, Land = 3, Heat = 55, Wet = 50, Trees = 44 };
         var w = new SurfaceCache().Build(p, default, t => Console.WriteLine($"{sw.ElapsedMilliseconds} {t}"));
         Check(w.Map.All(c => c.Biome != null && c.Top != null && c.H >= -60 && c.H <= 295));
         var gen = sw.ElapsedMilliseconds;
         Console.WriteLine($"N={n} {p.Motor} model={gen}ms center={w.At(0, 0).H} range={w.Map.Min(c => c.H)}..{w.Map.Max(c => c.H)} trees={w.Stands.Count}");
-        new Java1201().Save(w, dir, new Progress<int>(i => { if (i % 10 == 0) Console.WriteLine($"{i}% {sw.ElapsedMilliseconds}"); }));
+        Console.WriteLine($"Seed {seed}");
+        var guard = new Guard(dir);
+        new Java1201().Save(w, dir, guard);
+        Console.WriteLine($"observações={guard.Samples} visívelAntes={guard.Early} travado={guard.Locked}");
+        Check(guard.Samples > 0 && guard.Early == old);
+        if (old) return;
         var write = sw.ElapsedMilliseconds;
         using var level = new Reader(new GZipStream(File.OpenRead(dir + "/level.dat"), CompressionMode.Decompress));
         var info = (Map)level.Root()["Data"]; int sx = (int)info["SpawnX"], sz = (int)info["SpawnZ"], sy = (int)info["SpawnY"];
@@ -34,6 +39,8 @@ partial class Reader
                 Check(x >= -half && a >= -half && x < half && a < half && (string)m["Status"] == "minecraft:full");
                 bool ex = x == -half || x == half - 1, ez = a == -half || a == half - 1; if (ex && ez) corners++; else if (ex || ez) edge++; else core++;
                 var sections = (object[])m["sections"]; Check(sections.Length == 24);
+                var heights = (Map)m["Heightmaps"];
+                var measured = new int[1024];
                 int pos = 0;
                 foreach (Map sec in sections)
                 {
@@ -45,9 +52,20 @@ partial class Reader
                     {
                         string b = ids[packed == null ? 0 : (int)(packed[j / stride] >> (bits * (j % stride))) & ((1 << bits) - 1)];
                         int xx = x * 16 + (j & 15), zz = a * 16 + (j >> 4 & 15), yy = baseY + (j >> 8);
+                        if (b != "air")
+                        {
+                            int k = j & 255, top = yy + 65; measured[k] = top;
+                            if (!BlockSet.Plant(b)) { measured[k + 256] = top; if (b != "water") measured[k + 512] = top; if (!b.EndsWith("_leaves", StringComparison.Ordinal)) measured[k + 768] = top; }
+                        }
                         if (b != w.Block(xx, yy, zz)) throw new Exception($"divergence {xx} {yy} {zz}");
                     }
                     total += 4096;
+                }
+                int offset = 0;
+                foreach (string name in new[] { "WORLD_SURFACE", "MOTION_BLOCKING", "OCEAN_FLOOR", "MOTION_BLOCKING_NO_LEAVES" })
+                {
+                    var values = (long[])heights[name];
+                    for (int k = 0; k < 256; k++) Check((int)(values[k / 7] >> (9 * (k % 7)) & 511) == measured[offset++]);
                 }
             }
         }
@@ -55,4 +73,5 @@ partial class Reader
         Console.WriteLine($"OK N={n} generated={gen}ms export={write - gen}ms read={sw.ElapsedMilliseconds - write}ms expected={n * n / 256} actual={seen.Count} interior={core} edge={edge} corners={corners} voxels={total} peakMiB={Process.GetCurrentProcess().PeakWorkingSet64 / 1048576}");
     }
 }
+
 

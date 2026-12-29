@@ -104,7 +104,7 @@ class Atlas : Control
             int value = c.H < c.Water ? 0x3385a9 : c.Top switch { "sand" => 0xe5cb92, "grass_block" => c.Biome switch { "forest" => 0x578552, "taiga" => 0x487464, "jungle" => 0x36864c, _ => 0x98b866 }, "snow_block" => 0xe2edf0, "gravel" => 0x998878, _ => 0x999c94 };
             if (c.Top != "grass_block" && c.H >= c.Water) value = ColorBlock(c.Top); if (c.Water > c.H && Layer == 0 && c.BeforeWater != null) value = 0x226899 + (ColorBlock(c.Top) & 0xfcfcfc) / 4;
             int canopy = Crown(x, z); if (canopy > c.H && Layer == 0) value = ColorBlock(w.Block(x, canopy, z));
-            if (c.Road) value = ColorBlock(c.Top);
+            if (c.Road) value = ColorBlock(w.Bridges.TryGetValue(w.Index(x, z), out var span) ? span.Material : c.Top);
             if (c.Ore != null && Layer is 0 or 4) value = 0x513d40 + (int)(c.Weight * .75) * 0x010000 + (int)(c.Weight * .4) * 0x100;
             if (Layer == 1) value = 0x40505b + Clamp(c.H + 25, 0, 150) * 0x010101;
             if (Layer == 2) value = 0x2141ac + c.Heat * 0x020000 - c.Heat;
@@ -126,7 +126,7 @@ class Atlas : Control
             if (!Three) pixels[j * m + i] = col;
             else
             {
-                int u = n - 1 + i - j, v = Clamp(n / 2 + (i + j) / 2 - (Vertical.Surface(c) - w.P.Sea) * Min(n, 256) / 190, 0, m - 1);
+                int u = n - 1 + i - j, v = Clamp(n / 2 + (i + j) / 2 - ((w.Bridges.TryGetValue(w.Index(x, z), out var bridge) ? bridge.Y : Vertical.Surface(c)) - w.P.Sea) * Min(n, 256) / 190, 0, m - 1);
                 if (Layer == 0 && Crown(x, z) > c.H) col = Color.FromArgb(68, 94, 55).ToArgb();
                 for (int t = v; t < Min(m, v + Max(12, n / 5)); t++) { pixels[t * m + u] = pixels[t * m + u + 1] = t <= v + 1 ? col : unchecked((int)0xff514b40); }
                 if (Layer == 0) for (int y = c.H + 1; y <= Crown(x, z); y++)
@@ -153,6 +153,7 @@ class Atlas : Control
         if (mouse.X > 0 && mouse.Y > 0) g.DrawEllipse(Pens.White, mouse.X - r, mouse.Y - r, 2 * r, 2 * r);
     }
 }
+
 
 
 

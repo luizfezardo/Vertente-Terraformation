@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.6.0 - 29/12/2026
+
+Compilação interna 0.7.0. Windows x64 · Minecraft Java 1.20.1.
+
+### Exportação e spawn
+
+- A exportação da versão anterior publicava `level.dat` antes de concluir as regiões Anvil. O Minecraft podia abrir um save ainda incompleto. A nova versão só publica o save após fechar e conferir as regiões.
+- O spawn é escolhido em piso seco e seguro, com dois espaços livres e entorno 3×3; a exportação não publica um mundo sem posição adequada.
+- O defeito de acesso concorrente foi reproduzido nas dimensões 1056 e 1216. Após a correção, nenhuma das 99 verificações por tamanho encontrou um save publicado prematuramente.
+- Os mundos que já foram abertos durante uma exportação antiga precisam ser exportados novamente.
+
+### Validação
+
+| Lado | Chunks lidos / esperados | Cliente Java 1.20.1 |
+|---:|---:|---|
+| 512 | 1.024 / 1.024 | Spawn seguro |
+| 1024 | 4.096 / 4.096 | Spawn seguro |
+| 1056 | 4.356 / 4.356 | Spawn seguro |
+| 1216 | 5.776 / 5.776 | Leitura estrutural |
+| 1504 | 8.836 / 8.836 | Leitura estrutural |
+| 2048 | 16.384 / 16.384 | Spawn seguro |
+
+Total: 40.472 chunks conferidos, incluindo interior, bordas e cantos. Quatro mundos de teste foram abertos, renderizados no entorno do spawn e salvos no cliente; não houve travessia manual completa. O ensaio de 1056 usa a seed e o tamanho do caso relatado, com outros parâmetros de teste.
+
+![Minecraft 1.20.1 — Vale 1056](docs/imagens/v06-cliente-1056.png)
+
+![Minecraft 1.20.1 — mundo de 2048](docs/imagens/v06-cliente-2048.png)
+
+### Relevo, hidrografia e estradas
+
+- Nova deformação do relevo Avançado, redução de água automática em altitude e opção de reativar nascentes e lagos altos.
+- Rios acompanham terrenos abaixo da cota de referência e escavam terrenos acima; o plano global padrão é Y=63.
+- Rios, lagos e estradas têm perfis adaptativos, margens, tabuleiros e prévia de cortes; o usuário pode consentir na ampliação da área. O teste cobre pontes nas duas ordens de edição.
+- Nos cinco cenários comparados, as colunas de água na faixa Y≥87 passaram a zero com as configurações padrão do ensaio.
+
+| Antes | Depois |
+|---|---|
+| ![Relevo anterior](docs/imagens/v06-relevo-antes.png) | ![Relevo atual](docs/imagens/v06-relevo-depois.png) |
+| ![Rio antes](docs/imagens/v06-rio-antes.png) | ![Rio depois](docs/imagens/v06-rio-depois.png) |
+
+### Editor, mundo em branco e vegetação
+
+- Mundo em Branco com composição editável e geração em área selecionada.
+- Interface com ícones, configurações básicas e avançadas e catálogo pesquisável de 19 biomas.
+- Árvores Vanilla, Procedural e Misto, com pesos por bioma, novas formas, rochas acomodadas e menos troncos caídos.
+- Os modelos Vanilla são próprios, inspirados nas espécies do Minecraft, não cópias exatas do algoritmo do jogo.
+
+![Catálogo de biomas](docs/imagens/v06-catalogo.png)
+
+![Mistura de espécies](docs/imagens/v06-misto.png)
+
+### Limitações
+
+- A verificação integral dos chunks foi estrutural. As renderizações no jogo se limitaram ao entorno do spawn.
+- A alteração final do campo DragonFight e a ponte do exemplo Cruzamento não foram confirmadas em uma nova sessão do cliente.
+- Instalação/desinstalação real do MSI, física dos fluidos em traçados complexos e projetos densamente editados ainda precisam de testes. O executável extraído do MSI coincide com o portátil.
+- Limite de mapa de 2048; a interface e os perfis permanecem discretos. Guarde cópias dos projetos antigos antes de regenerar.
+- Binários sem assinatura digital. Servidor dedicado não iniciado.
+
+### Downloads
+
+- [Instalador](downloads/Vertente-0.6-x64.msi)
+- [Portátil](downloads/Vertente-0.6-win-x64.zip)
+- [Fonte original](downloads/Vertente-0.6-Fonte.zip)
+- [Comparações e relatórios](downloads/Vertente-0.6-comparacoes.zip)
+- [SHA-256](downloads/SHA256SUMS.txt)
+
+[Status técnico](src/STATUS.md) · [Testes](src/TESTES.txt) · [Histórico](docs/versoes/README.md)
+
+
+---
+
 ## 0.5.0 - 28/12/2026
 
 Compilação interna 0.6.0.
@@ -34,7 +106,7 @@ Compilação interna 0.6.0.
 - Mapas além de 2048, vistas 3D de 2048 e projetos densamente editados não cobertos integralmente pelos ensaios.
 - Mundo em Branco e interface básica/avançada estão no planejamento, não nesta compilação.
 
-[Status técnico](src/STATUS.md) | [Testes](src/TESTES.txt) | [Comparações](downloads/Vertente-0.5-comparacoes.zip)
+[Status técnico](src/Historico-0.6.md) | [Testes da compilação](downloads/Vertente-0.5-comparacoes.zip) | [Comparações](downloads/Vertente-0.5-comparacoes.zip)
 
 ---
 
@@ -172,5 +244,6 @@ O problema dos riscos diagonais foi reproduzido em terreno continental, preset P
 ![Vertente 0.1: primeira visualização desktop](docs/imagens/v01-editor-3d.png)
 
 [Relatório da versão 0.1](src/Historico-0.1.md)
+
 
 

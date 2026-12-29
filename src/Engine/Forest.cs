@@ -20,7 +20,7 @@ public partial class World
     }
     public ITreeGenerator Generator { get; set; } = new BranchingTree();
     public static int TreeKey(long seed, int x, int z) => (int)Hash(seed, x, z, 151);
-    static readonly Dictionary<string, Species> defaults = Palette.Families.ToDictionary(x => x, SpeciesCatalog.Vanilla);
+    static readonly Dictionary<string, Species> defaults = Palette.Families.ToDictionary(x => x, x => { var v = SpeciesCatalog.Vanilla(x); v.Family = null; return v; });
     static readonly Species legacy = new();
     static Species Natural(Cell c, int slope, int sea, uint sample)
     {
@@ -73,8 +73,10 @@ public partial class World
             Species species = Natural(c, slope, P.Sea, pick);
             if (brush.Mode != PlantMode.Automático)
             {
-                int t = (int)(pick % brush.Mix.Sum(v => v.Weight));
-                foreach (var candidate in brush.Mix) if ((t -= candidate.Weight) < 0) { species = candidate; break; }
+                int Weight(Species v) => brush.Mode == PlantMode.Misto ? v.Chance(c.Biome) : v.Weight;
+                int sum = brush.Mix.Sum(Weight); if (sum == 0) continue;
+                int t = (int)(pick % sum);
+                foreach (var candidate in brush.Mix) if ((t -= Weight(candidate)) < 0) { species = candidate; break; }
             }
             else if (c.Plant is { ForestData: null } old)
             {
@@ -83,6 +85,7 @@ public partial class World
             }
             int treeSeed = TreeKey(seed, x, z);
             if (Advanced && brush.Mode == PlantMode.Automático) { species = species.Copy(); species.Branches = Max(3, species.Branches); species.Lean = 12; species.Min += 1; species.Max += 5; species.Crown += 2; species.Height += 2; species.Jitter = 48; species.Roots = 2; species.Dead = 0; if (species.Trunk == "birch_log") { species.Crown = 5; species.Height = 8; species.Length = 2; } if (species.Trunk == "spruce_log") { species.Height = 11; species.Branches = 7; species.Forks = 0; species.Length = 2; } }
+            if (brush.Mode == PlantMode.Vanilla && species.Family == null && Palette.Families.Contains(species.Name)) species = SpeciesCatalog.Vanilla(species.Name);
             var model = Generator.Generate(species, treeSeed); var map = model.Blocks;
             bool trimmed = false;
             foreach (var point in map.Keys.ToArray())
@@ -90,7 +93,7 @@ public partial class World
                 int u = x + point.X, v = z + point.Z, y = c.H + point.Y;
                 if (y > Vertical.Top || u < -N / 2 || u >= N / 2 || v < -N / 2 || v >= N / 2) { skip = true; break; }
                 var ground = At(u, v);
-                if (Excluded(ground) || !Within(c.Plant?.Area, u, v) || Flora.ContainsKey(Key(u, y, v)) || y <= ground.H || model.Fallen && y != ground.H + 1)
+                if (ground.Plain != c.Plain || Excluded(ground) || !Within(c.Plant?.Area, u, v) || Flora.ContainsKey(Key(u, y, v)) || y <= ground.H || model.Fallen && y != ground.H + 1)
                 {
                     if (model.Fallen || point == new Voxel(0, 1, 0)) { skip = true; break; }
                     map.Remove(point); trimmed = true;
@@ -106,6 +109,7 @@ public partial class World
                 BranchingTree.KeepConnected(map);
             }
             if (!model.Dead && species.Density > 15 && map.Values.Count(t => t.EndsWith("_leaves")) < Min(9, species.Crown)) continue;
+            if (c.Plant != null && !model.Fallen && map.Any(kv => kv.Value.Contains('@') && kv.Key.Y == 1 && At(x + kv.Key.X, z + kv.Key.Z).H < c.H)) continue;
             if (map.Count == 0 || !model.Fallen && map.Count < species.Min) continue;
             spans.Add((placedKeys.Count, map.Count, model.Fallen, model.Dead)); foreach (var (point, material) in map)
             {
@@ -117,6 +121,8 @@ public partial class World
         }
     }
 }
+
+
 
 
 

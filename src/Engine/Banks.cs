@@ -3,7 +3,10 @@ namespace Vertente;
 
 public sealed class WaterPlan(int length, int level)
 {
+    public bool Adaptive;
     public int Level => level;
+    public short[] Surface { get; } = new short[length];
+    public int MinLevel = 320, MaxLevel = -65;
     public short[] Floor { get; } = new short[length];
     public byte[] Mask { get; } = new byte[length];
     public int Wet, Bank, Reach, Raise, Lower, Protected;
@@ -46,7 +49,7 @@ public partial class World
     // Distance to the complete stroke, never to the most recently carved bed.
     public WaterPlan PlanWater(IReadOnlyList<Stroke> marks, CancellationToken ct)
     {
-        var s = marks[0]; var cfg = s.WaterSettings!;
+        var s = marks[0]; var cfg = s.WaterSettings!; if (cfg.Grade) return Corridor(marks, ct);
         int top = cfg.Global ? P.Sea : cfg.Level ?? P.Sea;
         int lo = Max(Vertical.MinGround, s.Min), hi = Min(Vertical.MaxGround, s.Max);
         var plan = new WaterPlan(Map.Length, top);
@@ -109,13 +112,13 @@ public partial class World
                 return Abs(plan.Floor[i] - a.H) > Max(1, Abs(old - a.H) + 1) && Abs(plan.Floor[i] - old) > 1;
             }
             if (i % N > 0 && Conflict(i - 1) || i % N < N - 1 && Conflict(i + 1) || i >= N && Conflict(i - N) || i < Map.Length - N && Conflict(i + N))
-                return Fail("Transição bloqueada em X " + (i % N - N / 2) + ", Z " + (i / N - N / 2) + ". Amplie o laço ou a faixa Y, afaste a estrada ou aproxime a cota do piso.");
+                return Corridor(marks, ct);
         }
         return plan;
     }
     void ApplyWater(List<Stroke> marks, Hydro cfg)
     {
-        var plan = PlanWater(marks, options.CancellationToken);
+        var plan = PlanWater(marks, options.CancellationToken); if (plan.Adaptive) { ApplyCorridor(marks[0], plan); return; }
         if (plan.Error != null) throw new InvalidDataException(plan.Error);
         for (int i = 0; i < Map.Length; i++)
         {
@@ -129,6 +132,8 @@ public partial class World
         }
     }
 }
+
+
 
 
 

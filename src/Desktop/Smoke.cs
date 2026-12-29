@@ -7,7 +7,7 @@ partial class Studio
         WindowState = FormWindowState.Normal; ClientSize = new(1280, 800); Opacity = 0; Show(); Application.DoEvents();
         var w = new World(Store.Load(Path.Combine(dir, "Serra-Demo.vertente"))).Generate();
         if (ore.Text != "iron_ore" || material.Text != "gravel") throw new InvalidOperationException("Combo"); history.Set(w.P); grid.SelectedObject = w.P; right.AutoScrollPosition = Point.Empty; atlas.W = w;
-        ShowHome(dir);
+        ShowHome(dir); Catalog(biome, Path.Combine(dir, "Catalogo.png"));
         var testWorld = new World(Store.Load(Path.Combine(dir, "Veredas.vertente"))).Generate();
         var snapshot = testWorld.Flora.ToArray();
         foreach (bool three in new[] { false, true })
@@ -23,7 +23,7 @@ partial class Studio
         }
         var testProject = new Project { N = 256, Relief = 0, Land = 34, Flow = 0, Trees = 0 };
         var flat = new World(testProject).Generate();
-        var marks = Enumerable.Range(-40, 81).Select(i => new Stroke("Rio", i, (int)(12 * Math.Sin(i / 16d)), 9, 100, "clay", -64, 319, WaterSettings: new Hydro(5, 8, 65, Global: true, Adapt: true))).ToArray();
+        var marks = Enumerable.Range(-40, 81).Select(i => new Stroke("Rio", i, (int)(12 * Math.Sin(i / 16d)), 9, 100, "clay", -64, 319, WaterSettings: new Hydro(5, 8, 65, Global: true, Adapt: true, Grade: true))).ToArray();
         var plan = flat.PlanWater(marks, default);
         using (var overlay = Atlas.Raster(flat, (0, 0, false, false, 0), default, 0, plan)) ConfirmWater(plan, overlay, Path.Combine(dir, "Margem.png"));
         var ticks = 0;
@@ -42,7 +42,7 @@ partial class Studio
         Choose("Suavizar"); if (!right.Contains(preserve.Parent) || right.Contains(shore)) throw new Exception("Suavizar");
         Choose("Minério"); if (!right.Contains(ore) || right.Contains(tree) || right.Contains(grid)) throw new Exception("Minério");
         Choose("Rio");
-        foreach (var s in SpeciesCatalog.Presets()) Gallery(s, dir); Choose("Vegetação"); tree.SelectItem(1); EditSpecies(dir); tree.SelectItem(2); custom = [SpeciesCatalog.Presets()[4], SpeciesCatalog.Presets()[2]]; EditSpecies(dir);
+        foreach (var s in SpeciesCatalog.Presets()) Gallery(s, dir); Choose("Vegetação"); tree.SelectItem(1); EditSpecies(dir); tree.SelectItem(3); EditSpecies(dir); tree.SelectItem(2); custom = [SpeciesCatalog.Presets()[4], SpeciesCatalog.Presets()[2]]; EditSpecies(dir);
         foreach (string project in new[] { "Veredas", "Varzea", "Arboreto" })
         {
             string sample = Path.Combine(dir, project + ".vertente");
@@ -58,6 +58,9 @@ partial class Studio
         }
     }
 }
+
+
+
 
 
 
