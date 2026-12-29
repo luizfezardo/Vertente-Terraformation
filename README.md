@@ -25,7 +25,7 @@
   <a href="docs/imagens/v07-shaders-lago.png"><img src="docs/imagens/v07-shaders-lago.png" width="49.5%" alt="Vista aérea do lago cercado por floresta na neblina"></a>
 </p>
 
-<p align="center"><em>Paisagens do Vertente no Minecraft Java com shaders. Clique nas imagens para ampliar.</em></p>
+
 
 ## Recursos
 
