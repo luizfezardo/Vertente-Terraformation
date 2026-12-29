@@ -1,4 +1,4 @@
-# Vertente Studio
+# Vertente
 
 Editor de mundos procedurais para **Minecraft Java 1.20.1**, desenvolvido em C# para Windows x64. O programa cria a natureza; o jogador define a riqueza do mundo.
 
