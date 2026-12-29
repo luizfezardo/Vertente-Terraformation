@@ -1,0 +1,89 @@
+using static System.Math;
+namespace Vertente;
+
+public partial class World
+{
+
+    void Replay()
+    {
+        for (int i = 0; i < P.Strokes.Count;)
+        {
+            var s = P.Strokes[i];
+            if (s.Tool != "Estrada") { Paint(s); i++; continue; }
+            int start = i; List<int> heights = [];
+            while (i < P.Strokes.Count && P.Strokes[i].Tool == "Estrada")
+            {
+                var point = P.Strokes[i++]; var cell = At(point.X, point.Z); heights.Add(Max(cell.Water, cell.H));
+            }
+            for (int j = 0; j < heights.Count; j++)
+            {
+                int lo = Max(0, j - 3), hi = Min(heights.Count - 1, j + 3);
+                Paint(P.Strokes[start + j], (int)Round(heights.GetRange(lo, hi - lo + 1).Average()));
+            }
+        }
+    }
+    public void Paint(Stroke s, int? target = null)
+    {
+        options.CancellationToken.ThrowIfCancellationRequested();
+        int r = s.Radius, h = target ?? At(s.X, s.Z).H;
+        for (int z = Max(-N / 2, s.Z - r); z <= Min(N / 2 - 1, s.Z + r); z++)
+            for (int x = Max(-N / 2, s.X - r); x <= Min(N / 2 - 1, s.X + r); x++)
+            {
+                if (s.Area is { Length: >= 6 } poly) { bool inside = false; for (int i = 0, j = poly.Length - 2; i < poly.Length; j = i, i += 2) { if ((poly[i + 1] > z) != (poly[j + 1] > z) && x < (poly[j] - poly[i]) * (double)(z - poly[i + 1]) / (poly[j + 1] - poly[i + 1]) + poly[i]) inside = !inside; } if (!inside) continue; }
+                int dx = x - s.X, dz = z - s.Z; double d = (s.Square ? Max(Abs(dx), Abs(dz)) : Sqrt(dx * dx + dz * dz)) / Max(1d, r);
+                if (d > 1) continue; ref var c = ref Map[Index(x, z)];
+                float k = (float)Min(1, (1.04 - d) * 3);
+                int Limit(int a) => Clamp(a, Max(-60, s.Min), Min(295, s.Max));
+                if (s.Tool == "Minério") { c.Ore = s; c.Weight = Max(c.Weight, k); continue; }
+                if (s.Tool == "Apagar veio") { c.Ore = null; c.Weight = 0; continue; }
+                if (c.H < s.Min || c.H > s.Max) continue;
+                switch (s.Tool)
+                {
+                    case "Elevar": case "Baixar": c.H = Limit(c.H + (s.Tool == "Elevar" ? 1 : -1) * (int)Round(k * s.Power / 10)); break;
+                    case "Nivelar": c.H = Limit((int)Round(c.H + (s.Power - c.H) * k)); break;
+                    case "Suavizar": int avg = (At(x - 1, z).H + At(x + 1, z).H + At(x, z - 1).H + At(x, z + 1).H) / 4; c.H = Limit((int)Round(c.H + (avg - c.H) * k)); break;
+                    case "Estrada": c.Road = true; c.Trees = 0; c.Top = s.Material; c.H = Limit(Max(c.Water, (int)Round(c.H + (h - c.H) * k))); break;
+                    case "Vegetação": c.Trees = s.Power; break;
+                    case "Bioma": c.Biome = s.Material; break;
+                    case "Material": c.Top = s.Material; break;
+                    case "Lago": c.Water = Limit(h); c.H = Limit(Min(c.H, h - Max(1, s.Power / 10))); c.Biome = "river"; break;
+                }
+            }
+    }
+    public Dictionary<int, string> Flora = new();
+    int Key(int x, int y, int z) => Index(x, z) + (y + 64) * N * N;
+    void Forest()
+    {
+        Flora.Clear(); long seed = P.TreeSeed ?? P.Seed + 211;
+        for (int z = -N / 2 + 2; z < N / 2 - 2; z++) for (int x = -N / 2 + 2; x < N / 2 - 2; x++)
+        {
+            var c = At(x, z); uint a = Hash(seed, x, z);
+            if (c.Road || c.H < c.Water || c.Top != "grass_block" || a % 3000 >= c.Trees) continue;
+            bool ok = true;
+            for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++)
+            {
+                var v = At(x + i, z + j); if (v.Road || Abs(c.H - v.H) > 3 || Flora.ContainsKey(Key(x + i, v.H + 1, z + j))) ok = false;
+            }
+            if (!ok) continue; int h = 5 + (int)(a % 3); string kind = c.Biome == "taiga" ? "spruce" : c.Biome == "jungle" ? "jungle" : a % 5 == 1 ? "birch" : "oak";
+            for (int t = h - 2; t <= h + 1; t++) for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++)
+                if (i * i + j * j <= (t >= h ? 2 : 5) && c.H + t > At(x + i, z + j).H) Flora.TryAdd(Key(x + i, c.H + t, z + j), kind + "_leaves");
+            for (int t = 1; t <= h; t++) Flora[Key(x, c.H + t, z)] = kind + "_log";
+        }
+    }
+    public string Block(int x, int y, int z)
+    {
+        ref var c = ref Map[Index(x, z)]; int depth = c.H - y;
+        if (depth < 0) return y <= c.Water ? "water" : depth >= -11 && Flora.TryGetValue(Key(x, y, z), out var tree) ? tree : "air";
+        if (y == -64) return "bedrock"; if (depth == 0) return c.Top;
+        if (depth < 4) return c.Top == "sand" ? "sandstone" : "dirt";
+        if (P.Caves && y > -60 && depth > 7 && Abs(Noise(x / 24d, z / 24d, 91, y / 16d)) < .115 && Abs(Noise(x / 29d, z / 29d, 92, y / 18d)) < .2) return y < -48 ? "water" : "air";
+        string rock = y < 0 ? "deepslate" : ((int)(y + 12 * Noise(x / 44d, z / 44d, 99) + 20) / 9 % 8) switch { 1 => "granite", 4 => "andesite", 6 => "diorite", _ => "stone" };
+        if (c.Ore is Stroke s && y >= s.Min && y <= s.Max && depth >= s.Depth && (s.Host == "*" || s.Host == rock))
+        {
+            double size = Max(1, s.Size), v = Noise(x / size, z / size, 123, y / size * 1.6);
+            if (Abs(v) < .003 * s.Power * c.Weight && Noise(x / size, z / size, 124, y / size) > 0.22) return (y < 0 ? "deepslate_" : "") + s.Material;
+        }
+        return rock;
+    }
+}
+

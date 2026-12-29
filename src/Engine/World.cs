@@ -1,0 +1,79 @@
+using static System.Math;
+namespace Vertente;
+
+public record Stage(string Id, string[] Requires, Action<World> Run);
+public partial class World : IWorld
+{
+    public Project P { get; }
+    public int N => P.N;
+    public Cell[] Map;
+    public int Index(int x, int z) => x + N / 2 + (z + N / 2) * N;
+    public Cell At(int x, int z) => Map[Index(Clamp(x, -N / 2, N / 2 - 1), Clamp(z, -N / 2, N / 2 - 1))];
+    readonly ParallelOptions options;
+    public List<Stage> Stages = [
+    new("Relevo",[],w=>w.Rows(w.Terrain)),
+ new("Erosão",["Relevo"],w=>{if(w.P.Erosion)w.Smooth();}),
+ new("Drenagem",["Erosão"],w=>w.Drain()),
+ new("Clima",["Drenagem"],w=>w.Rows(w.Climate)),
+ new("Edição",["Clima"],w=>{w.Replay();}),
+ new("Flora",["Edição"],w=>w.Forest())];
+    public World(Project p, CancellationToken ct = default, int threads = -1)
+    {
+        if (p.N < 32 || p.N > 2048 || p.N % 32 != 0 || p.Scale <= 0 || p.Version != 1) throw new InvalidDataException("Projeto incompatível");
+        P = p; Map = new Cell[N * N]; options = new() { CancellationToken = ct, MaxDegreeOfParallelism = threads };
+    }
+    public World Generate(Action<string>? report = null, string until = "Flora")
+    {
+        HashSet<string> done = [], active = [];
+        void Visit(string id)
+        {
+            if (done.Contains(id)) return; if (!active.Add(id)) throw new InvalidOperationException("Ciclo no grafo");
+            var stage = Stages.Single(s => s.Id == id); foreach (var dep in stage.Requires) Visit(dep);
+            options.CancellationToken.ThrowIfCancellationRequested(); report?.Invoke(id); stage.Run(this); done.Add(id);
+        }
+        Visit(until); return this;
+    }
+    void Rows(Action<int, int> fn) => Parallel.For(-N / 2, N / 2, options, z => { for (int x = -N / 2; x < N / 2; x++) fn(x, z); });
+    static uint Hash(long seed, int x, int z, int y = 0)
+    {
+        ulong a = (ulong)seed + (ulong)x * 0x9e3779b97f4a7c15UL + (ulong)z * 0xd1b54a32d192ed03UL + (ulong)y * 0x94d049bb133111ebUL;
+        a = (a ^ (a >> 30)) * 0xbf58476d1ce4e5b9UL; a = (a ^ (a >> 27)) * 0x94d049bb133111ebUL; return (uint)(a ^ (a >> 31));
+    }
+    static double Mix(double a, double b, double t) => a + (b - a) * t * t * (3 - 2 * t);
+    double Noise(double x, double z, int salt, double y = 0)
+    {
+        int i = (int)Floor(x), j = (int)Floor(z), k = (int)Floor(y); double u = x - i, v = z - j;
+        double H(int a, int b, int c) => Hash(P.Seed + salt, a, b, c) / 2147483648.0 - 1;
+        double Slice(int c) => Mix(Mix(H(i, j, c), H(i + 1, j, c), u), Mix(H(i, j + 1, c), H(i + 1, j + 1, c), u), v);
+        return y == 0 ? Slice(0) : Mix(Slice(k), Slice(k + 1), y - k);
+    }
+    void Terrain(int x, int z)
+    {
+        int i = Index(x, z); double a = (x + P.Warp * Noise(x / 75d, z / 75d, 12)) / (double)P.Scale, b = (z + P.Warp * Noise(x / 85d, z / 85d, 13)) / P.Scale;
+        double f = 0, ridge = 0;
+        for (int t = 0; t < 6; t++) { double k = 1 << t; f += Noise(a * k, b * k, 25 + t) / k; ridge += Pow(1 - Abs(Noise(a * k, b * k, 55 + t)), 3) / k; }
+        double coast = P.Island ? 0.42 - 1.12 * (x * x + z * z) * 4.0 / (N * N) : 0;
+        double h = P.Sea + P.Land + P.Relief * (coast + .42 * f + .52 * Noise(a * .45, b * .45, 8) + .48 * (ridge - .6));
+        Map[i] = new() { H = Clamp(P.Height == null ? (int)Round(h) : P.Height[i], -58, 295), Water = -65, Flow = 1 };
+    }
+    void Smooth()
+    {
+        var old = Map; Map = (Cell[])old.Clone();
+        Rows((x, z) =>
+        {
+            if (Abs(x) >= N / 2 - 1 || Abs(z) >= N / 2 - 1) return; int i = Index(x, z);
+            double avg = (old[i - 1].H + old[i + 1].H + old[i - N].H + old[i + N].H) * .25;
+            Map[i].H += (int)Round((avg - old[i].H) * .65);
+        });
+    }
+    void Climate(int x, int z)
+    {
+        ref var c = ref Map[Index(x, z)];
+        c.Heat = Clamp((int)(P.Heat + 30 * Noise(x / 118d, z / 118d, 103) - .55 * (c.H - P.Sea)), 0, 100);
+        c.Wet = Clamp((int)(P.Wet + 36 * Noise(x / 95d, z / 95d, 105) + Min(20, c.Flow / 10)), 0, 100);
+        c.Biome = c.River ? "river" : c.H < P.Sea ? "ocean" : c.H < c.Water ? "river" : c.H <= P.Sea + 1 ? "beach" : c.Heat < 12 ? "snowy_plains" : c.Heat < 30 ? "taiga" : c.Heat > 65 && c.Wet < 40 ? "desert" : c.Wet > 70 && c.Heat > 65 ? "jungle" : c.Wet > 53 ? "forest" : "plains";
+        c.Top = c.Biome switch { "beach" or "desert" or "ocean" => "sand", "river" => "gravel", "snowy_plains" => "snow_block", _ => "grass_block" };
+        c.Trees = c.Biome switch { "forest" or "jungle" or "taiga" => P.Trees, _ => P.Trees / 6 };
+    }
+}
+
