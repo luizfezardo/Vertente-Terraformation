@@ -3,6 +3,7 @@ namespace Vertente;
 class Picker : Button
 {
     public int SelectedIndex { get; private set; }
+    public void SelectItem(int index) { SelectedIndex = index; Text = menu.Items[index].Text; SelectedIndexChanged?.Invoke(this, EventArgs.Empty); }
     public event EventHandler? SelectedIndexChanged;
     readonly ContextMenuStrip menu = new();
     public Picker(string[] items)
@@ -18,3 +19,4 @@ class Picker : Button
     protected override void OnPaint(PaintEventArgs e) { base.OnPaint(e); e.Graphics.DrawString("▾", Font, Brushes.LightGreen, Width - 22, 5); }
     protected override void Dispose(bool disposing) { if (disposing) menu.Dispose(); base.Dispose(disposing); }
 }
+

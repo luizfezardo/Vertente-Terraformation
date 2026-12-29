@@ -4,11 +4,12 @@ namespace Vertente;
 public partial class World
 {
     // Priority flood. Each discovered cell drains to an earlier cell, including on flats.
+    public int DiagnosticMode; public int[]? Route, Fill; public bool[]? Channels;
     void Drain()
     {
         int[] parent = new int[Map.Length], order = new int[Map.Length], level = new int[Map.Length]; Array.Fill(parent, -2);
         PriorityQueue<int, (int, int)> q = new(); int count = 0;
-        void Add(int i, int from, int h) { if (parent[i] != -2) return; parent[i] = from; level[i] = Max(h, Map[i].H); q.Enqueue(i, (level[i], i)); }
+        void Add(int i, int from, int h) { if (parent[i] != -2) return; parent[i] = from; level[i] = Max(h, Map[i].H); q.Enqueue(i, (level[i], DiagnosticMode == 2 ? (int)Hash(P.Seed, i % N, i / N) : i)); }
         for (int x = 0; x < N; x++) { Add(x, -1, P.Sea); Add(N * N - N + x, -1, P.Sea); Add(x * N, -1, P.Sea); Add(x * N + N - 1, -1, P.Sea); }
         while (q.TryDequeue(out int i, out _))
         {
@@ -28,11 +29,11 @@ public partial class World
             }
         }
         foreach (int i in order.Reverse()) if (parent[i] >= 0) Map[parent[i]].Flow += Map[i].Flow;
-        if (P.Flow <= 0) return;
+        Route = parent; Fill = level; Channels = new bool[Map.Length]; if (P.Flow <= 0) return;
         foreach (int i in order)
         {
             if (Map[i].Flow < P.Flow || level[i] <= P.Sea || Map[i].H < level[i]) continue;
-            int r = Min(5, (int)Sqrt(Map[i].Flow / (double)P.Flow));
+            Channels[i] = true; int r = Min(5, (int)Sqrt(Map[i].Flow / (double)P.Flow));
             for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++)
             {
                 if (u * u + v * v > r * r || (uint)(i % N + u) >= N || (uint)(i / N + v) >= N) continue;
@@ -42,4 +43,5 @@ public partial class World
         }
     }
 }
+
 

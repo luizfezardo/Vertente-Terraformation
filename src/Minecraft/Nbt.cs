@@ -37,7 +37,8 @@ public class Nbt : MemoryStream
         foreach (var s in ids.Keys)
         {
             if (biome) { Text("minecraft:" + s); continue; }
-            Str("Name", "minecraft:" + s);
+            var parts = s.Split('@'); Str("Name", "minecraft:" + parts[0]);
+            if (parts.Length == 2) { Begin("Properties"); Str(parts[1] is "lower" or "upper" ? "half" : "axis", parts[1]); End(); }
             if (s.EndsWith("_leaves")) { Begin("Properties"); Str("persistent", "true"); Str("distance", "1"); Str("waterlogged", "false"); End(); }
             End();
         }
@@ -45,3 +46,5 @@ public class Nbt : MemoryStream
         End();
     }
 }
+
+

@@ -20,21 +20,30 @@ partial class Studio
         Choose("Estrada"); if (!right.Contains(material) || right.Contains(ore)) throw new Exception("Estrada");
         Choose("Vegetação"); if (!right.Contains(tree) || right.Contains(material)) throw new Exception("Vegetação");
         Choose("Lago"); if (!right.Contains(localLevel) || right.Contains(riverDepth.Parent)) throw new Exception("Lago");
-        Choose("Rio"); if (right.Contains(localLevel) || !right.Contains(riverDepth.Parent)) throw new Exception("Rio");
+        Choose("Rio"); if (!right.Contains(localLevel) || !right.Contains(riverDepth.Parent)) throw new Exception("Rio");
         Choose("Suavizar"); if (!right.Contains(preserve.Parent) || right.Contains(shore)) throw new Exception("Suavizar");
         Choose("Minério"); if (!right.Contains(ore) || right.Contains(tree) || right.Contains(grid)) throw new Exception("Minério");
         Choose("Rio");
-        string sample = Path.Combine(dir, "Nascentes.vertente");
-        if (File.Exists(sample)) { atlas.W = new World(Store.Load(sample)).Generate(); history.Set(atlas.W.P); Text=$"Vertente   /   {P.Name}   •   {P.Seed}"; }
-        foreach (bool iso in new[] { false, true })
+        foreach (var s in SpeciesCatalog.Presets()) Gallery(s, dir); Choose("Vegetação"); tree.SelectItem(1); EditSpecies(dir); tree.SelectItem(2); custom = [SpeciesCatalog.Presets()[4], SpeciesCatalog.Presets()[2]]; EditSpecies(dir);
+        foreach (string project in new[] { "Veredas", "Varzea", "Arboreto" })
         {
-            atlas.Three = iso; var task = atlas.RenderAsync(default); while (!task.IsCompleted) { Application.DoEvents(); Thread.Sleep(5); }
-            task.GetAwaiter().GetResult(); PerformLayout();
-            using Bitmap screenshot = new(Width, Height); DrawToBitmap(screenshot, new(0, 0, Width, Height));
-            screenshot.Save(Path.Combine(dir, iso ? "3D.png" : "2D.png"), System.Drawing.Imaging.ImageFormat.Png);
+            string sample = Path.Combine(dir, project + ".vertente");
+            if (!File.Exists(sample) && project != "Arboreto") continue;
+            if (File.Exists(sample)) { atlas.W = new World(Store.Load(sample)).Generate(); history.Set(atlas.W.P); RestoreBrush(atlas.W.P); Text = $"Vertente   /   {P.Name}   •   {P.Seed}"; }
+            foreach (bool iso in new[] { false, true })
+            {
+                atlas.Three = iso; var task = atlas.RenderAsync(default); while (!task.IsCompleted) { Application.DoEvents(); Thread.Sleep(5); }
+                task.GetAwaiter().GetResult(); PerformLayout();
+                using Bitmap screenshot = new(Width, Height); DrawToBitmap(screenshot, new(0, 0, Width, Height));
+                screenshot.Save(Path.Combine(dir, (project == "Arboreto" ? "" : project + "-") + (iso ? "3D.png" : "2D.png")), System.Drawing.Imaging.ImageFormat.Png);
+            }
         }
     }
 }
+
+
+
+
 
 
 

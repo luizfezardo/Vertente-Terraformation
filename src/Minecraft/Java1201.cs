@@ -52,7 +52,7 @@ public class Java1201 : IExporter
         var n = new Nbt(); n.Begin(""); n.Num("DataVersion", Version); n.Num("xPos", cx); n.Num("zPos", cz); n.Num("yPos", -4); n.Str("Status", "minecraft:full");
         n.Big("InhabitedTime", 0); n.Big("LastUpdate", 0); n.Byte("isLightOn", 0); n.List("block_entities", 0); n.List("block_ticks", 0); n.List("fluid_ticks", 0);
         n.Begin("structures"); n.Begin("starts"); n.End(); n.Begin("References"); n.End(); n.End();
-        var surface = new int[256]; var floor = new int[256]; var bare = new int[256];
+        var motion = new int[256]; var surface = new int[256]; var floor = new int[256]; var bare = new int[256];
         var blocks = new string[4096]; var bio = new string[64];
         n.List("sections", 24);
         for (int s = Vertical.Bottom / 16; s <= Vertical.Top / 16; s++)
@@ -64,14 +64,14 @@ public class Java1201 : IExporter
                 if ((k & 51) == 0) for (int t = 0; t < 4; t++) bio[t * 16 + k / 64 * 4 + k % 16 / 4] = c.Biome;
                 for (int t = 0; t < 16; t++)
                 {
-                    int y = s * 16 + t; string b = y > Math.Max(c.H + 12, c.Water) ? "air" : w.Block(x, y, z);
+                    int y = s * 16 + t; string b = w.Block(x, y, z);
                     blocks[t * 256 + k] = b;
-                    if (b == "air") continue; surface[k] = y - Vertical.Bottom + 1; if (b != "water") floor[k] = y - Vertical.Bottom + 1; if (!b.EndsWith("_leaves")) bare[k] = y - Vertical.Bottom + 1;
+                    if (b == "air") continue; surface[k] = y - Vertical.Bottom + 1; if (BlockSet.Plant(b)) continue; motion[k] = surface[k]; if (b != "water") floor[k] = y - Vertical.Bottom + 1; if (!b.EndsWith("_leaves")) bare[k] = y - Vertical.Bottom + 1;
                 }
             }
             n.Palette("block_states", blocks); n.Palette("biomes", bio, true); n.End();
         }
-        n.Begin("Heightmaps"); n.Pack("WORLD_SURFACE", surface, 9); n.Pack("OCEAN_FLOOR", floor, 9); n.Pack("MOTION_BLOCKING", surface, 9); n.Pack("MOTION_BLOCKING_NO_LEAVES", bare, 9); n.End(); n.End();
+        n.Begin("Heightmaps"); n.Pack("WORLD_SURFACE", surface, 9); n.Pack("OCEAN_FLOOR", floor, 9); n.Pack("MOTION_BLOCKING", motion, 9); n.Pack("MOTION_BLOCKING_NO_LEAVES", bare, 9); n.End(); n.End();
         using var buf = new MemoryStream(); using (var zip = new ZLibStream(buf, CompressionLevel.Fastest, true)) zip.Write(n.ToArray()); return buf.ToArray();
     }
     public void Save(IWorld w, string path, IProgress<int>? progress = null, CancellationToken token = default)
@@ -90,7 +90,7 @@ public class Java1201 : IExporter
                 foreach (var batch in g.Chunk(32))
                 {
                     var data = new byte[batch.Length][];
-                    Parallel.For(0, batch.Length, new ParallelOptions { CancellationToken = token }, i => data[i] = Chunk(w, batch[i].x, batch[i].z));
+                    Parallel.For(0, batch.Length, new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = token }, i => data[i] = Chunk(w, batch[i].x, batch[i].z));
                     for (int i = 0; i < data.Length; i++)
                     {
                         var (x, z) = batch[i]; int idx = 4 * ((x & 31) + 32 * (z & 31)); var b = data[i]; int count = (b.Length + 4100) / 4096;
@@ -107,6 +107,9 @@ public class Java1201 : IExporter
         catch { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); throw; }
     }
 }
+
+
+
 
 
 

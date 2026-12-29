@@ -12,6 +12,13 @@ public partial class World
         return inside;
     }
     // Rasterize the union before touching the surface, so overlapping stamps never add depth.
+    bool Sealed(int x, int y, int z)
+    {
+        if (!subsurface) return false;
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { var c = At(x + a, z + b); if (c.TunnelBottom - 1 <= y && y <= c.TunnelTop + 1) return true; }
+        return false;
+    }
+    bool subsurface;
     void Sculpt(List<Stroke> points)
     {
         var s = points[0]; bool smooth = s.Tool == "Suavizar", lake = s.Tool == "Lago";
@@ -53,7 +60,7 @@ public partial class World
         }
         int depth = Clamp(cfg.Depth, 1, 16);
         var anchor = At(s.X, s.Z);
-        int level = Clamp(cfg.Level ?? anchor.BeforeWater ?? anchor.H, lo + 1, hi);
+        int level = Clamp(cfg.Global ? P.Sea : cfg.Level ?? anchor.BeforeWater ?? anchor.H, lo + 1, hi);
         var changes = new Dictionary<int, (int Floor, int Surface, bool Wet)>();
         double grade = Clamp(cfg.Slope, 5, 100) * .01;
         foreach (var (i, d) in distance)
@@ -61,7 +68,8 @@ public partial class World
             ref Cell c = ref Map[i]; int original = c.BeforeWater ?? c.H;
             if (c.BeforeWater == null && c.Water > c.H) continue;
             // Reject incompatible lake levels instead of slicing a mountain to meet them.
-            int water = lake ? level : original;
+            int water = lake || cfg.Global || cfg.Level != null ? level : original;
+            if (cfg.Underground) { if (d < radius && original >= water + 3 && water - depth >= lo && At(i % N - N / 2 - 1, i / N - N / 2).H > water + 1 && At(i % N - N / 2 + 1, i / N - N / 2).H > water + 1 && At(i % N - N / 2, i / N - N / 2 - 1).H > water + 1 && At(i % N - N / 2, i / N - N / 2 + 1).H > water + 1 && i % N > 0 && i % N < N - 1 && i >= N && i < Map.Length - N) { subsurface = true; c.TunnelTop = water; c.TunnelBottom = water - depth; c.Lining = Pick(cfg.BedMix, cfg.Bed, i % N - N / 2, i / N - N / 2, 154); } continue; }
             int offset = water - original;
             if (Abs(offset) > Min(6, bank * grade) || water <= lo || water > hi) continue;
             double edge = Clamp((reach - d) / bank, 0, 1);
@@ -100,12 +108,13 @@ public partial class World
             ref Cell c = ref Map[i];
             c.BeforeWater ??= c.H; c.H = v.Floor;
             bool wet = v.Wet && v.Floor < v.Surface && v.Surface - v.Floor <= depth;
-            c.Top = wet ? cfg.Bed : cfg.Shore;
+            c.Top = wet ? Pick(cfg.BedMix, cfg.Bed, i % N - N / 2, i / N - N / 2, 154) : Pick(cfg.BankMix, cfg.Shore, i % N - N / 2, i / N - N / 2, 155);
             c.Water = wet ? v.Surface : -65;
             c.Trees = 0; c.River = !lake && wet;
             if (wet) c.Biome = "river";
         }
     }
 }
+
 
 

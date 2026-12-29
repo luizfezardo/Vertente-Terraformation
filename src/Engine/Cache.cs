@@ -7,22 +7,25 @@ public sealed class SurfaceCache
     Cell[]? cells;
     public World Build(Project p, CancellationToken ct, Action<string> progress)
     {
-        var key = new { p.Seed, p.N, p.Sea, p.Scale, p.Relief, p.Land, p.Heat, p.Wet, p.Trees, p.Flow, p.Warp, p.Erosion, p.Island, p.Height, p.RegionalTerrain, p.RegionScale, p.MountainGain, p.Detail, p.BiomeBlend, p.CliffSlope, p.GroveScale };
+        var key = new { p.Seed, p.N, p.Sea, p.Scale, p.Relief, p.Land, p.Heat, p.Wet, p.Trees, p.Flow, p.Warp, p.Erosion, p.Island, p.Height, p.RegionalTerrain, p.RegionScale, p.MountainGain, p.Detail, p.BiomeBlend, p.CliffSlope, p.GroveScale, p.Motor, p.Nature };
         var w = new World(p, ct);
-        lock (sync)
+        bool reused = true; lock (sync)
         {
             if (cells == null || !key.Equals(last))
             {
-                w.Generate(progress, "Clima");
+                reused = false; w.Generate(progress, "Superfície");
                 last = key; cells = w.Map;
             }
             w.Map = (Cell[])cells.Clone();
         }
-        foreach (string id in new[] { "Edição", "Flora" })
+        if (reused) w.Stages.Single(s => s.Id == "Geologia").Run(w);
+        foreach (string id in new[] { "Edição", "Flora", "Cobertura" })
         {
             ct.ThrowIfCancellationRequested(); progress(id); w.Stages.Single(s => s.Id == id).Run(w);
         }
         return w;
     }
 }
+
+
 

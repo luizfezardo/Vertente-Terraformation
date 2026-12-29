@@ -13,16 +13,16 @@ public partial class World : IWorld
     public List<Stage> Stages = [
     new("Relevo",[],w=>w.Rows(w.Terrain)),
  new("Erosão",["Relevo"],w=>{if(w.P.Erosion)w.Smooth();}),
- new("Drenagem",["Erosão"],w=>w.Drain()),
+ new("Drenagem",["Erosão"],w=>{if(w.DiagnosticMode is 1 or 2)w.Drain();else w.RouteWater();}),
  new("Clima",["Drenagem"],w=>w.Rows(w.Climate)),
- new("Edição",["Clima"],w=>{w.Replay();}),
- new("Flora",["Edição"],w=>w.Forest())];
+ new("Biomas",["Clima"],w=>w.Rows(w.AssignBiome)),new("Geologia",["Biomas"],w=>w.PrepareRock()),new("Superfície",["Geologia"],w=>w.Rows(w.FinishGround)),new("Edição",["Superfície"],w=>{w.Replay();}),
+ new("Flora",["Edição"],w=>w.Forest()),new("Cobertura",["Flora"],w=>w.Decorate())];
     public World(Project p, CancellationToken ct = default, int threads = -1)
     {
         if (p.N < 32 || p.N > 2048 || p.N % 32 != 0 || p.Scale <= 0 || p.Version != 1) throw new InvalidDataException("Projeto incompatível");
-        P = p; Map = new Cell[N * N]; options = new() { CancellationToken = ct, MaxDegreeOfParallelism = threads };
+        P = p; Map = new Cell[N * N]; continental = Advanced ? new float[Map.Length] : []; options = new() { CancellationToken = ct, MaxDegreeOfParallelism = threads < 0 ? Math.Clamp(Environment.ProcessorCount - 1, 1, 8) : threads };
     }
-    public World Generate(Action<string>? report = null, string until = "Flora")
+    public World Generate(Action<string>? report = null, string until = "Cobertura")
     {
         HashSet<string> done = [], active = [];
         void Visit(string id)
@@ -33,7 +33,16 @@ public partial class World : IWorld
         }
         Visit(until); return this;
     }
-    void Rows(Action<int, int> fn) => Parallel.For(-N / 2, N / 2, options, z => { for (int x = -N / 2; x < N / 2; x++) fn(x, z); });
+    void Rows(Action<int, int> fn)
+    {
+        int tiles = (N + 63) / 64;
+        Parallel.For(0, tiles * tiles, options, t =>
+        {
+            int sx = t % tiles * 64 - N / 2, sz = t / tiles * 64 - N / 2;
+            for (int z = sz; z < Min(sz + 64, N / 2); z++)
+                for (int x = sx; x < Min(sx + 64, N / 2); x++) fn(x, z);
+        });
+    }
     static uint Hash(long seed, int x, int z, int y = 0)
     {
         ulong a = (ulong)seed + (ulong)x * 0x9e3779b97f4a7c15UL + (ulong)z * 0xd1b54a32d192ed03UL + (ulong)y * 0x94d049bb133111ebUL;
@@ -55,16 +64,18 @@ public partial class World : IWorld
         double coast = P.Island ? 0.42 - 1.12 * (x * x + z * z) * 4.0 / (N * N) : 0;
         double h = P.Sea + P.Land + P.Relief * (coast + .42 * f + .52 * Noise(a * .45, b * .45, 8) + .48 * (ridge - .6));
         if (P.RegionalTerrain && P.Height == null) h = Elevation(x, z, a, b, coast, f, ridge);
-        Map[i] = new() { H = Clamp(P.Height == null ? (int)Round(h) : P.Height[i], -58, 295), Water = -65, Flow = 1 };
+        if (Advanced && P.Height == null) h = Relief(x, z, coast, out continental[i]);
+        Map[i] = new() { Elevation = (float)Clamp(P.Height == null ? h : P.Height[i], -58, 295), Continent = Advanced ? continental[i] : 0, H = Clamp(P.Height == null ? (int)Round(h) : P.Height[i], -58, 295), Water = -65, Flow = 1 };
     }
     void Smooth()
     {
+        if (Advanced) { Relax(); return; }
         var old = Map; Map = (Cell[])old.Clone();
         Rows((x, z) =>
         {
             if (Abs(x) >= N / 2 - 1 || Abs(z) >= N / 2 - 1) return; int i = Index(x, z);
             double avg = (old[i - 1].H + old[i + 1].H + old[i - N].H + old[i + N].H) * .25;
-            Map[i].H += (int)Round((avg - old[i].H) * .65);
+            Map[i].H += (int)Round((avg - old[i].H) * .65); Map[i].Elevation += Map[i].H - old[i].H;
         });
     }
     void Climate(int x, int z)
@@ -72,12 +83,32 @@ public partial class World : IWorld
         ref var c = ref Map[Index(x, z)];
         c.Heat = Clamp((int)(P.Heat + 30 * Noise(x / 118d, z / 118d, 103) - .55 * (c.H - P.Sea)), 0, 100);
         c.Wet = Clamp((int)(P.Wet + 36 * Noise(x / 95d, z / 95d, 105) + Min(20, c.Flow / 10)), 0, 100);
-        if (P.RegionalTerrain) Transition(x, z, ref c);
+        if (P.RegionalTerrain || Advanced) Transition(x, z, ref c);
+        if (Advanced) ClimateField(x, z, ref c);
+    }
+    void AssignBiome(int x, int z)
+    {
+        ref var c = ref Map[Index(x, z)];
         c.Biome = c.River ? "river" : c.H < P.Sea ? "ocean" : c.H < c.Water ? "river" : c.H <= P.Sea + 1 ? "beach" : c.Heat < 12 ? "snowy_plains" : c.Heat < 30 ? "taiga" : c.Heat > 65 && c.Wet < 40 ? "desert" : c.Wet > 70 && c.Heat > 65 ? "jungle" : c.Wet > 53 ? "forest" : "plains";
+        if (Advanced && c.H > P.Sea + 1 && c.Water < c.H && !c.River)
+        {
+            if (c.Heat < 16) c.Biome = c.H > P.Sea + 62 ? "frozen_peaks" : "snowy_taiga";
+            else if (c.Wet > 72 && c.H < P.Sea + 9) c.Biome = "swamp";
+            else if (c.H > P.Sea + 40 && c.Heat < 35) c.Biome = "meadow";
+            else if (c.Wet > 62 && c.Heat < 52) c.Biome = "birch_forest";
+            else if (c.Heat > 59 && c.Wet < 48) c.Biome = "savanna";
+        }
+    }
+    void FinishGround(int x, int z)
+    {
+        ref var c = ref Map[Index(x, z)];
         c.Top = c.Biome switch { "beach" or "desert" or "ocean" => "sand", "river" => "gravel", "snowy_plains" => "snow_block", _ => "grass_block" };
-        if (P.RegionalTerrain) SurfacePalette(x, z, ref c);
-        c.Trees = c.Biome switch { "forest" or "jungle" or "taiga" => P.Trees, _ => P.Trees / 6 }; if (P.RegionalTerrain) c.Trees = Grove(x, z, c);
+        if (P.RegionalTerrain || Advanced) SurfacePalette(x, z, ref c);
+        if (Advanced) Ground(x, z, ref c);
+        c.Trees = c.Biome switch { "forest" or "jungle" or "taiga" or "birch_forest" or "snowy_taiga" => P.Trees, _ => P.Trees / 6 }; if (P.RegionalTerrain) c.Trees = Grove(x, z, c);
     }
 }
+
+
 
 

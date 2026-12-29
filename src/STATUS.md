@@ -1,43 +1,35 @@
-# Vertente Studio 0.3 • hidrografia, suavização e relevo
+# Vertente Studio 0.5.0 • Windows x64
 
-A versão 0.2 permaneceu intacta. A solução atual deriva de seu código. Consulte Historico-0.2.md e Historico-0.1.md para o histórico. O MSI atualiza a instalação anterior e o ZIP permite executar separadamente.
+Versão local de avaliação. Fontes, portátil autônomo, MSI e comparações estão separados das versões anteriores. Nenhum projeto pessoal foi convertido ou publicado. Nenhuma alteração foi enviada ao GitHub. Ao abrir um arquivo antigo, o motor padrão é Legado. Os dois motores usam as correções de drenagem e flora. A aparência recalculada pode mudar. Mantenha o original e salve uma cópia pelo diálogo de arquivo. Gerar modifica a sessão, com histórico, sem sobrescrever o projeto em disco.
 
-## Diagnóstico dos desfiladeiros
+## Diagnóstico dos riscos
 
-Os prints mostram um sintoma compatível com o defeito reproduzido. Sem o projeto e o histórico do mapa fotografado não se pode atribuir cada desnível daquela imagem a uma operação específica.
+Em Planícies medievais, 512 × 512, seed 78231, continente, escala 180, relevo 19, deslocamento 15, deformação 32, calor 59, umidade 57, árvores 31, fluxo 350 e plano 63, reproduzimos o problema da imagem. A semente é de reprodução local. A dos prints não foi informada.
 
-Executei tests/Diagnosis.cs com o motor original, antes de editar Engine, e novamente ao final. Para repetir na compilação atual use dotnet run --project tests -c Release -- --diagnose. A malha é de 128 × 128, com 25 marcas de raio 8 afastadas quatro blocos no mesmo gesto.
+A quantização cria grandes áreas empatadas. A fila do Priority-Flood antiga ordenava as cotas iguais pelo índice linear. Quando não havia descida estrita em D8, a célula herdava esse predecessor, favorecendo noroeste. A acumulação reforçava o traçado e a escavação o alargava. A causa já aparece na máscara de canais anterior à renderização. Ao alterar somente o desempate, as imagens de elevação inicial, erodida e preenchida permaneceram idênticas por SHA-256 e os riscos caíram antes de alterar o raster.
 
-| Operação | Dados de entrada | 0.2 | 0.3 |
-|---|---|---|---|
-| Lago com força antiga 80 | Plano Y 120 | mínimo −60, queda 180, soma dos deltas −183.268 | mínimo 116, queda 4, soma −3.120 |
-| Suavizar com força 80 | Alternância Y 120/121 | variação de −1 a 0, soma −700 | variação zero, soma zero |
+| Variante | Centros totais | Direção NO | Partidas com ≥16 passos retos | Maior reta | Células fluviais |
+|---|---:|---:|---:|---:|---:|
+| Anterior | 7942 | 5560 | 532 | 57 | 52742 |
+| Só desempate | 5047 | 1163 | 0 | 7 | 40427 |
+| Legado corrigido | 7078 | 1245 | 0 | 15 | 26970 |
+| Avançado | 5385 | 815 | 0 | 13 | 22270 |
 
-No Lago cada marca tomava como referência o centro rebaixado pela anterior e subtraía novamente a profundidade. A queda até o limite acontecia antes da exportação. Na 0.3 as marcas de um gesto formam uma máscara única, e a coluna registra a altura anterior à escavação. Nos testes com parâmetros antigos a profundidade efetiva ficou limitada pela combinação raio 8 e inclinação padrão 50%. O Suavizar antigo dividia inteiros e modificava vizinhos durante a leitura. O filtro atual calcula pesos pela distância e diferença de Y em uma janela 5 × 5. Aplica o resultado depois da leitura, arredonda ao final e limita o ajuste a quatro blocos por passada. Não há garantia de conservação matemática do volume.
+O resultado final também usa cotas contínuas, desempate espacial por seed, queda ponderada, saídas terminais e escavação separada. Terreno inteiramente plano não inicia canais por acumulação arbitrária. A primeira tentativa falhou no teste de profundidade de diamante. A correção preserva as 4096 colunas em Y 86 e o teste original passou. Outra medição identificou retas na borda. Tornar as saídas terminais reduziu o máximo do Continente Legado de 59 para 15 na seed 2026.
 
-## Alterações
+O ensaio final de 18 cenários cobriu sementes 78231, 934 e 2026, Planícies medievais, Continente e Ilha, Legado e Avançado. Todas as variantes finais tiveram canais e nenhuma teve 16 passos consecutivos na mesma direção. Não é garantia para todas as seeds. O algoritmo ainda usa oito direções. No caso principal houve 659 e 500 cruzamentos de chunk, respectivamente. TESTES.txt exclui centros terminais na contagem de direções. Comparacoes.zip inclui tabelas, rasters de todas as etapas, cortes e capturas da floresta. Consulte Leia-me.md no arquivo para interpretar as métricas.
 
-- Rio e Lago têm painéis próprios. A largura, a profundidade, a faixa de margem e a inclinação controlam o perfil. O nível de lago pode ser automático ou explícito. O laço e os limites Y restringem a área. O leito e a margem recebem blocos configuráveis. Ruas e cursos naturais existentes são protegidos. Um limitador reduz mudanças bruscas no deslocamento vertical entre colunas adjacentes.
-- A referência de altura do piso é Cell.H. O topo visível de solo ou água é Vertical.Surface. A faixa do formato é −64 a 319. A edição de superfície usa −60 a 295, com reserva para rocha de fundo e copas. O exportador mede o topo real dos blocos e grava os heightmaps como primeiro espaço acima do topo relativo a −64. A prévia isométrica usa o topo da água. Para o leito consulte a altitude do piso ou o corte horizontal.
-- Perfil regional, samplers determinísticos, elevação com transição entre colinas e montanhas, clima, rocha por declividade e agrupamento de vegetação. Consulte Terra.md para fontes e licenças. Sem importação de código ou dados do Terra.
-- O perfil regional inicia ativo em novos projetos do menu. Projetos v1 antigos conservam o gerador base. A correção é aplicada ao reproduzir marcas antigas de Lago e Suavizar, portanto o resultado dessas marcas pode mudar. Não há edição dos arquivos originais durante a abertura.
+## Funcionalidades e testes
 
-## Validação executada
+- Motor Avançado disponível na criação e em Mundo. Há controle de geologia, clima, vales, erosão, cavidades, cobertura e formações naturais. O corte vertical e o horizontal consultam os blocos gerados. Mais detalhes em Arquitetura.md.
+- Plano global Y 63 corresponde ao bloco superior 62. Rio e Lago aceitam cota alternativa e modo subterrâneo. Várzea validou leitos em 58 e 59, água subterrânea no bloco 26 e teto em 27. Testes separados de rio, lago e suavização em plano, degrau e montanha conferiram limites, reaplicação e exportação. O plano de superfície é restrito a locais compatíveis com o relevo, até seis blocos de diferença e dentro da capacidade da margem. Um traçado pode ser interrompido numa encosta.
+- Veredas teve 99 árvores, 1272 células fluviais e nenhuma máscara mineral inicial. O teste comparou a geração padrão com uma única thread. Em Várzea houve 592 pares de grama alta, 114 papoulas, 1148 blocos de minério de ferro comum e 1217 em ardósia. O teste exercitou paletas, estrada, troncos caídos, plantas, pedras e reabertura com cache. A concentração de diamante no teste Camadas passou de 2506 a 11895 blocos com a segunda passada. Esse teste sorteia a seed.
+- Arboreto, seed 134196, produziu 99 árvores de cinco espécies, 42201 blocos e topo Y 119. Conferidos sete modelos procedurais e oito famílias Vanilla, variação por posição e seed, conectividade, filtros e máscaras, teto Y 319 e rejeição de exemplar acima dele. Galerias de seis exemplares usam a geometria do gerador. Os modelos Vanilla são aproximações próprias.
+- A suíte terminou em OK. 844 chunks em 17 mundos com DataVersion 3465, 24 seções por chunk, Y −64 a 319. Releitura de blocos e biomas, eixos, folhas e plantas duplas, análise com fNbt e catálogo local de 1003 blocos e 64 biomas. O projeto reaberto preserva parâmetros e marcas. Os mundos do portátil acompanham as respectivas bases editáveis.
+- No estudo 512 × 512, medianas de 495 ms no Legado e 882 ms no Avançado em nove cenários por motor, com duas imagens intermediárias e sem exportação. Medição local com outras tarefas em execução. O teste de interface do EXE levou 2902 ms para gerar e desenhar 512 × 512, com 147 eventos de temporizador. Exercitou troca de painéis, leitura de projetos e capturas. Cancelamento do cache testado separadamente. MSI extraído por WiX e SHA-256 do EXE conferido contra o portátil.
 
-A suíte tests/HydroTests.cs criou nove mundos de 64 × 64 com altura de entrada controlada. Sem árvores nesses casos, o leitor comparou WORLD_SURFACE e OCEAN_FLOOR a cada coluna do modelo usado na prévia. Também decodificou blocos e biomas em todas as seções. Não houve divergências. Os números abaixo são diferenças no piso, em blocos.
+## Limites e pendências
 
-| Cenário | Rio | Lago | Suavizar no pico de teste |
-|---|---|---|---|
-| Planície | −4 a 0 | −4 a 0 | 115 → 111 |
-| Montanha | −4 a 0 | −4 a +1 | 185 → 181 |
-| Degrau de 55 blocos | −4 a 0 | −4 a 0 | 115 → 111 |
-
-A suavização atuou sobre uma saliência artificial de cinco blocos. O patamar plano contínuo foi preservado em teste separado. Em todos os casos de água a diferença entre os deslocamentos de colunas vizinhas foi no máximo um bloco. Esse valor não inclui o declive original. As verificações incluem áreas externas, material de leito, borda, profundidade, repetição de lago 20 vezes, nível incompatível, estrada protegida, extremos de Y, reabertura do projeto e cache. O perfil regional apresentou igualdade entre execução serial e paralela e respondeu à variação do ganho de montanhas.
-
-TESTES.txt registra 676 chunks em 13 mundos, incluindo Nascentes, regressões de minérios e 1.457 blocos de pedregulho da estrada de referência. Conferência com fNbt, leitor próprio e registros Vanilla 1.20.1. O executável abriu Serra-Demo e Nascentes, passou pelas verificações de visibilidade dos painéis e produziu as vistas 2D e 3D. O teste de 512 × 512 mediu 1.745 ms e 94 eventos de temporizador. WiX compilou o MSI. O SHA-256 do executável extraído coincide com o portátil. Instalação e desinstalação não executadas.
-
-## Minecraft Java 1.20.1 e limitações
-
-Tentei iniciar o servidor Vanilla em 127.0.0.1 com uma cópia de Nascentes, Java 17 e sem mods. Ele encerrou antes de carregar o mundo, exigindo aceite da EULA, conforme Servidor.txt. Nenhum aceite foi registrado pelo agente. O cliente gráfico 1.20.1 também não foi testado nesta versão. A abertura, a iluminação e as atualizações de fluidos em jogo continuam pendentes. O teste estrutural não comprova esses comportamentos.
-
-O canal manual acompanha a altitude local, sem impor fluxo monotônico. Lagos podem ficar descontínuos em declives incompatíveis. A margem pode proteger parte de uma escarpa ou preencher um pequeno desnível. A seção molhada pode ficar menor que a largura pintada se a inclinação for baixa. A evolução regional não inclui estruturas gerais, erosão física completa ou importação de pacotes Terra. As demais limitações da versão anterior, inclusive a ausência de câmera livre e cache regional em disco, permanecem.
+- Cliente Minecraft Java 1.20.1 não testado. Não havia cliente Vanilla pronto para essa verificação. Servidor não iniciado nesta edição e EULA mantida sem aceite a pedido do usuário. Servidor.txt é histórico. Ficam pendentes iluminação, atualizações de água e plantas, spawn e carregamento real no jogo. Nenhum arquivo do jogo foi redistribuído.
+- A densidade 3D trata cavernas sob uma superfície editável de uma altura por coluna. Não há equivalência integral com Terra, biomas verticais, importação de pacotes, simulação hidráulica completa ou importação de árvores .schem e .nbt. O sub-bosque usa filtros globais e regras por planta. Os intervalos geológicos são por conjunto. A prévia usa cores simplificadas.
+- As capturas são do aplicativo. Não houve ensaio máximo de 2048², avaliação manual de todos os diálogos, instalação ou desinstalação do MSI. Os binários não são assinados. A instalação MSI é uma atualização da instalação anterior. Use o portátil extraído em pasta própria para manter ambas disponíveis. Ver Historico-0.4.md e históricos anteriores para limites herdados.

@@ -35,9 +35,9 @@ partial class Studio : Form
     void Row(string label, Control input) { var row = new FlowLayoutPanel() { Width = 230, Height = 30, Margin = Padding.Empty }; row.Controls.Add(LabelOf(label, 130)); row.Controls.Add(input); right.Controls.Add(row); }
     void Choose(string id)
     {
-        tool = id; ContextPanel(id); atlas.Lasso = id == "Laço"; foreach (var b in buttons) { b.BackColor = b.Text == id ? mint : bg; b.ForeColor = b.Text == id ? bg : Color.White; }
-        radius.Value = id == "Lago" ? 18 : id == "Estrada" ? 3 : id == "Minério" ? 18 : 8;
-        status.Text = id switch { "Rio" => "Trace o curso. A água acompanha a altura local. A inclinação e a largura limitam a profundidade.", "Lago" => "O primeiro ponto define o nível automático. Locais muito distantes do nível escolhido serão preservados.", "Suavizar" => "Arraste para reduzir rugosidades. Aumente Preservar Y para proteger encostas.", "Minério" => "Escolha o minério, Y mínimo e máximo, profundidade e densidade. Arraste no mapa.", "Laço" => "Contorne a seleção. As próximas pinceladas ficarão restritas ao polígono.", "Nivelar" => "A força define a altitude de destino entre 1 e 100.", _ => id + "   •   Arraste para pintar. Use o botão direito para mover e a roda para ampliar." };
+        atlas.InspectTree = null; tool = id; ContextPanel(id); atlas.Lasso = id == "Laço"; foreach (var b in buttons) { b.BackColor = b.Text == id ? mint : bg; b.ForeColor = b.Text == id ? bg : Color.White; }
+        radius.Value = id == "Vegetação" && P.Strokes.LastOrDefault(s => s.ForestData != null) is Stroke previousBrush ? previousBrush.Radius : id == "Lago" ? 18 : id == "Estrada" ? 3 : id == "Minério" ? 18 : 8;
+        status.Text = id switch { "Rio" => "Trace o curso. Use o plano global ou ajuste a cota. A inclinação e a largura limitam a profundidade.", "Lago" => "A cota global define o plano da água. Locais muito distantes do nível escolhido serão preservados.", "Suavizar" => "Arraste para reduzir rugosidades. Aumente Preservar Y para proteger encostas.", "Minério" => "Escolha o minério, Y mínimo e máximo, profundidade e densidade. Arraste no mapa.", "Laço" => "Contorne a seleção. As próximas pinceladas ficarão restritas ao polígono.", "Nivelar" => "A força define a altitude de destino entre 1 e 100.", _ => id + "   •   Arraste para pintar. Use o botão direito para mover e a roda para ampliar." };
     }
     public Studio()
     {
@@ -58,18 +58,18 @@ partial class Studio : Form
         Btn(left, "Recuperar", () => Change(Store.Load(recovery), true), 112);
         left.Controls.Add(new Label() { Text = "Roda   Zoom\nDireito   Mover\nEsc   Cancelar", AutoSize = true, Padding = new(4, 12, 0, 0) });
         right.Controls.Add(LabelOf("VISUALIZAÇÃO"));
-        var view = Combo("Paisagem", "Altitude e curvas", "Temperatura", "Umidade", "Depósitos", "Drenagem", "Corte horizontal"); right.Controls.Add(view);
-        view.SelectedIndexChanged += (_, _) => { atlas.Layer = view.SelectedIndex; ContextPanel(tool); atlas.Render(); };
+        var view = Combo("Paisagem", "Altitude e curvas", "Temperatura", "Umidade", "Depósitos", "Drenagem", "Corte horizontal", "Corte vertical"); right.Controls.Add(view);
+        view.SelectedIndexChanged += (_, _) => { atlas.Layer = view.SelectedIndex; slice.Minimum = atlas.Layer == 7 ? -(atlas.W?.N ?? 256) / 2 : -64; slice.Maximum = atlas.Layer == 7 ? (atlas.W?.N ?? 256) / 2 - 1 : 319; ContextPanel(tool); atlas.Render(); };
         Row("Corte em Y", slice); slice.ValueChanged += (_, _) => { atlas.Slice = (int)slice.Value; atlas.Render(); };
         CheckBox lines = new() { Text = "Grade de chunks", AutoSize = true }; lines.CheckedChanged += (_, _) => { atlas.Grid = lines.Checked; atlas.Render(); }; right.Controls.Add(lines);
         right.Controls.Add(LabelOf("PINCEL")); Row("Raio", radius); radius.ValueChanged += (_, _) => atlas.Radius = (int)radius.Value; Row("Força / densidade", power); Row("Y mínimo", low); Row("Y máximo", high); right.Controls.Add(square);
-        right.Controls.Add(LabelOf("Minério • rocha hospedeira")); right.Controls.Add(ore); right.Controls.Add(host); Row("Profundidade ≥", depth); Row("Até profundidade", maxDepth); Row("Suavização %", soft); Row("Escala do veio", size); right.Controls.Add(tree);
+        right.Controls.Add(LabelOf("Minério • rocha hospedeira")); right.Controls.Add(ore); right.Controls.Add(host); Row("Profundidade ≥", depth); Row("Até profundidade", maxDepth); Row("Suavização %", soft); Row("Escala do veio", size); right.Controls.Add(tree); VegetationPanel();
         right.Controls.Add(LabelOf("Material / estrada")); right.Controls.Add(material); right.Controls.Add(LabelOf("Bioma")); right.Controls.Add(biome);
         WaterPanel(); right.Controls.Add(LabelOf("MUNDO   /   aplicar com Gerar"));
         var preset = Combo("Personalizado", "Campos temperados", "Cordilheiras alpinas", "Arquipélagos tropicais", "Continentes realistas", "Florestas densas", "Desertos", "Taiga", "Terrenos vulcânicos", "Cânions", "Planícies medievais", "Ilhas de sobrevivência"); right.Controls.Add(preset);
         preset.SelectedIndexChanged += (_, _) => { Preset(preset.SelectedIndex); settings.PresetName = preset.Text; };
         Btn(right, "Sortear semente", () => { settings.Seed = Random.Shared.NextInt64(); grid.Refresh(); }, 225);
-        right.Controls.Add(grid); Btn(right, "Aplicar e gerar", Generate, 225);
+        Btn(right, "Geologia e mundo vivo", () => NaturePanel(settings), 225); right.Controls.Add(grid); Btn(right, "Aplicar e gerar", Generate, 225);
         atlas.Apply = PaintStroke; atlas.Inspect = pt => { if (cancel != null || atlas.W == null) return; var c = atlas.W.At(pt.X, pt.Y); status.Text = $"X {pt.X}    Z {pt.Y}    Y {c.H}   Água {(c.Water > c.H ? c.Water.ToString() : "—")}      {c.Biome}   /   {c.Top}      Fluxo {c.Flow}      {P.N} × {P.N}   {c.Ore?.Material} {c.Weight:0}%      {GC.GetTotalMemory(false) >> 20} MB     •   {tool}"; };
         Btn(bar, "Mundo", () => Choose("Mundo")); Btn(left, "Ajuda", HelpTable, 180); Layers(); Choose(tool); Shown += (_, _) => { if (Opacity > 0) Home(); };
         KeyDown += (_, e) =>
@@ -83,6 +83,11 @@ partial class Studio : Form
         FormClosing += (_, e) => { if (cancel != null) { cancel.Cancel(); e.Cancel = true; } else if (dirty) { var answer = MessageBox.Show("Salvar o projeto antes de sair?", "Vertente", MessageBoxButtons.YesNoCancel); if (answer == DialogResult.Yes) Save(); e.Cancel = answer == DialogResult.Cancel || answer == DialogResult.Yes && dirty; } };
     }
 }
+
+
+
+
+
 
 
 

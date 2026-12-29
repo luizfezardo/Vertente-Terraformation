@@ -1,11 +1,42 @@
-# Vertente Studio 0.3 • águas e relevo
+# Vertente Studio 0.5 • paisagens e mundo vivo
 
-Extraia o ZIP antes de executar Vertente.exe. Para preservar a instalação anterior, use a distribuição portátil em uma pasta própria. O instalador atualiza a versão anterior. Salve projetos pessoais fora da pasta de instalação. Em Meus projetos abra Nascentes.vertente para estudar o novo gerador. O ZIP também contém o mundo Nascentes exportado. Copie a pasta inteira que contém level.dat para a pasta saves de um perfil Java 1.20.1. O teste no jogo ainda está pendente.
+Em Novo mundo selecione o motor e fixe a semente para comparar. O Avançado inclui relevo regional, estratos e sub-bosque. Projetos sem seleção de motor abrem no Legado. Drenagem e árvores são recalculadas em ambos. Use Salvar com um nome novo para guardar a experiência sem substituir o arquivo anterior.
 
+Em Geologia ou Mundo → Geologia e mundo vivo escolha um perfil, edite os campos, confirme com Enter e guarde os ajustes. Em um projeto aberto, clique em Gerar para aplicar. O plano Y é a superfície da água. Com plano 63, o último bloco de água é 62 e o fundo de um canal de profundidade 4 fica em 58. A cota global também desloca a base procedural. Para alterar apenas uma pincelada desmarque Usar plano global. Subterrânea mantém a cobertura onde há espaço. Confira no corte vertical ajustando Z ou no corte horizontal em Y.
+
+Nas paletas, use identificadores separados por vírgula e pesos inteiros de 1 a 1000, como stone:3,andesite:1. Remova o texto de um item para excluí-lo. A escala controla o tamanho das manchas e faixas. Grãos sorteia por bloco. Voltar ao bloco único desativa a paleta. Os pesos aplicados ao ruído são intervalos de seleção e não garantem percentuais de área. Veios geológicos são de rocha. Depósitos minerais exigem pintura.
+
+Abra Veredas para ver o motor Avançado ou Varzea para ver leito, margem, estrada, plantas e minério. No segundo exemplo confira a água subterrânea no corte em Z 30, perto de X −25 e Y 26. Os três exemplos desta edição também estão exportados no portátil. Para testar em um perfil separado do Java 1.20.1, copie a pasta do mundo que contém level.dat para saves, usando um destino livre.
+
+
+Extraia a distribuição portátil e abra Vertente.exe. Em Meus projetos selecione Arboreto.vertente. O projeto contém um bosque de cinco espécies, uma estrada e um lago. O ZIP oferece também o mundo exportado na pasta Arboreto. O MSI atualiza a instalação anterior e inclui o projeto editável. Salve seus projetos pessoais fora da pasta do aplicativo.
+
+## Pintar uma floresta
+
+1. Escolha Vegetação. Defina raio, densidade e intervalo Y do solo onde a árvore pode nascer. A camada Vegetação deve estar ativa.
+2. Em Automático a seleção considera bioma, umidade, temperatura, altitude em relação ao mar e declive. Em Vanilla escolha Espécies Vanilla e pesos. Em Procedural abra Editor procedural e biblioteca. Abrir o editor a partir de Automático e aplicar a mistura ativa o modo Procedural.
+3. Selecione um modelo na biblioteca e use Substituir selecionada para trocar o integrante atual, ou + Adicionar à mistura para manter os dois. Clique no integrante da mistura para editar. Pesos 3 e 1 significam chances de 75% e 25% antes das restrições de terreno. Para plantar apenas uma espécie mantenha um integrante.
+4. Aplique ao pincel e arraste em 2D. A densidade regula a chance de implantação. Espaçamento define a distância mínima entre bases em blocos. Agrupamento aumenta o contraste de manchas. Clareiras suprime regiões. Desnível máx. mede a maior diferença vertical em relação aos oito vizinhos. Umidade regula a influência da umidade local. Em Biomas permitidos use identificadores separados por vírgulas, por exemplo forest,taiga. Vazio aceita todos.
+5. Clique em Inspecionar árvore no mapa e depois perto de um tronco. O painel mostra o exemplar implantado mais próximo, inclusive cortes pela margem ou por outra copa. A visualização Paisagem mostra a cobertura em 2D e projeta os blocos em 3D. Use o botão Girar para outra orientação.
+6. Salve com Ctrl+S. Cada pincelada conserva a mistura e os parâmetros utilizados. Reabrir o projeto recupera o último pincel florestal salvo. Mudar o modelo não altera as pinceladas antigas. Pinte novamente para modificar uma região. Em Mundo, use FixedSeed para preservar a semente ao gerar. TreeSeed permite fixar a variação das árvores enquanto o ambiente continuar compatível.
+
+## Criar uma espécie
+
+A coluna direita edita o integrante selecionado na lista Mistura do pincel. Confirme números com Enter. Clique em Regenerar para ver uma variação determinística. Girar 90° altera apenas o ângulo. A amostra usa o gerador comum em terreno livre. O exemplar pintado depende da posição, da semente, do espaço disponível e das restrições.
+
+- Altura mínima e máxima definem a extensão vertical do tronco em blocos. A copa e os ramos podem ultrapassá-lo. Espessura é a largura da seção quadrada. Inclinação é a proporção de desvio lateral. Raízes define quantas extensões superficiais partem da base.
+- Quantidade e comprimento orientam os galhos principais. Secundários por galho controla as bifurcações. Escolha copa oval, cônica, colunar, pendente ou achatada. Diâmetro e altura definem o volume de referência. Densidade e irregularidade afetam o preenchimento.
+- Mortas e Caídas são percentuais exclusivos, com soma máxima de 100. Mortas ficam sem folhas. Troncos caídos exigem apoio sob toda a extensão.
+- Editar paletas e pesos separa tronco, galhos, raízes e folhas. Digite oak_log:3,birch_log:1 ou use + bloco e edite os pesos. O peso padrão é 1. Use apenas as opções listadas. Também são aceitos identificadores com prefixo minecraft:.
+- Salvar espécie na biblioteca grava uma cópia JSON em %LOCALAPPDATA%\Vertente\Especies. O projeto guarda os parâmetros usados em cada gesto e não depende dessa pasta. Aplicar ao pincel confirma a mistura, mas só a pintura cria marcas no mundo.
+
+## Limites e compatibilidade
+
+O modo Vanilla usa modelos próprios de oito famílias com blocos Vanilla. Não reproduz os geradores internos do jogo. As raízes são superficiais. Um exemplar acima de Y 319 ou fora do projeto é descartado. O laço, o piso, a hidrografia, estradas e ocupação podem podar ou excluir exemplares. Modelos grandes e densos exigem mais memória. Projetos antigos são legíveis, mas a vegetação é recalculada pelo novo motor. Os mundos antigos já exportados que acompanham o ZIP ilustram versões anteriores. Use Arboreto para comparar a floresta com a edição 0.4.
 ## Trabalhar com água
 
-- Rio • Arraste o percurso com o botão esquerdo. Meia largura é o raio do canal em blocos. Margem define a faixa externa adicional. A água acompanha a altura local, inclusive em subidas. Trace de montante para jusante para um resultado natural.
-- Lago • Clique para uma área circular ou arraste para formar uma área irregular. O primeiro ponto define o nível da água. Para indicar Y absoluto desmarque Nível local automático. O editor rejeita no ponto inicial uma diferença maior que seis blocos ou maior que a borda multiplicada pela inclinação. Áreas incompatíveis ao longo da pintura são poupadas. Uma área muito inclinada pode resultar em ilhas ou trechos secos.
+- Rio • Arraste o percurso com o botão esquerdo. Meia largura é o raio do canal em blocos. Margem define a faixa externa adicional. O plano da água é fixo por traço. Para terrenos elevados, escolha uma cota próxima ao piso.
+- Lago • Clique para uma área circular ou arraste para formar uma área irregular. Para indicar Y absoluto desmarque Usar plano global. O editor rejeita no ponto inicial uma diferença maior que seis blocos ou maior que a borda multiplicada pela inclinação. Áreas incompatíveis ao longo da pintura são poupadas. Uma área muito inclinada pode resultar em ilhas ou trechos secos.
 - Em ambas as ferramentas o laço limita a região e a ponta quadrada altera o contorno. Os campos Y restringem as colunas editáveis. Os seletores Leito e Margem definem os blocos de superfície. Estradas existentes ficam protegidas. A água natural já presente é mantida.
 - A profundidade de 1 a 16 é o máximo. A inclinação é expressa em blocos verticais por cem horizontais. Com raio 8 e inclinação de 50%, o centro pode atingir quatro blocos de profundidade. Aumente o raio ou a inclinação se o centro ficar raso. A margem externa permite a transição do nível do lago até a superfície. No rio ela define a faixa de material junto ao canal.
 - Suavizar • Raio limita onde agir. Intensidade controla quanto da correção local aplicar. Preservar Y elevado reduz a influência de vizinhos com alturas muito diferentes. Comece com 70% de intensidade e 75% de preservação. O máximo é quatro blocos por passada. O painel inferior mostra o Y do piso e o da água.
@@ -32,7 +63,7 @@ Meus projetos mostra arquivos recentes e exemplos. Salve uma cópia em Documento
 | Elevar, baixar, nivelar e suavizar | Modificam o terreno dentro do intervalo Y |
 | Rio e Lago | Criam leitos, água e margens |
 | Material e bioma | Alteram o piso e os biomas dos chunks |
-| Vegetação | Define espécie e densidade em piso seco. Personalizada produz carvalho alto com galhos |
+| Vegetação | Escolhe espécies, pesos e distribuição em solo seco |
 | Minério | Soma a concentração por passada até 200% por tipo. Limita por Y absoluto, profundidade relativa, rocha e laço. Em disputa de bloco, o tipo pintado por último tem preferência |
 | Apagar veio | Limpa todos os tipos na área |
 | Estrada | Define pavimento, nivela o caminho e exclui árvores |
@@ -52,10 +83,12 @@ As camadas ativas alteram a exportação. A cor da máscara indica intensidade d
 ## Configuração
 
 - N define o lado em blocos, múltiplo de 32 entre 32 e 2048. Comece com 256. Alterar N descarta a base PNG. A importação usa o canal vermelho redimensionado para o mapa em 8 bits.
-- Seed é a semente global inteira de 64 bits. TreeSeed fixa a vegetação. Scale controla a escala horizontal, Relief a amplitude, Warp a deformação, Sea o nível do mar, Land o deslocamento vertical e Island a queda nas bordas.
+- Seed é a semente global inteira de 64 bits. TreeSeed fixa a vegetação. Scale controla a escala horizontal, Relief a amplitude, Warp a deformação, Plano a cota da água, Land o deslocamento vertical e Island a queda nas bordas.
 - Heat, Wet e Trees controlam calor, umidade e densidade de árvores. Use 0 a 100. Flow é a área mínima de contribuição para abrir canais. Valores maiores reduzem a quantidade de rios. Zero desativa os canais. Erosion suaviza o relevo e Caves escava túneis.
 - Mode usa 0 sobrevivência, 1 criativo, 2 aventura ou 3 espectador. Difficulty usa 0 pacífico a 3 difícil. SpawnX e SpawnZ devem ficar dentro do mapa. O programa procura um local seco próximo. Evite mapas totalmente alagados.
 - Border ativa a borda. Void controla a expansão do mundo principal. True usa plano vazio fora da área e desativa estruturas na geração. False permite terreno Vanilla e minérios além dos limites, com possíveis descontinuidades. A borda sozinha não impede a criação de chunks externos.
 - O arquivo de exemplo foi exportado em criativo com comandos, borda e exterior vazio. O cliente deverá recalcular a iluminação. Um save novo não inclui session.lock, criado pelo jogo ao abrir.
+
+
 
 

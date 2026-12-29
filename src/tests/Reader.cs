@@ -25,6 +25,13 @@ class Reader(Stream stream) : BinaryReader(stream)
     public static void Registry(string folder)
     {
         using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "reports/blocks.json")));
+        foreach (var id in Vertente.Palette.Wood.Concat(Vertente.Palette.Foliage))
+        {
+            var states = doc.RootElement.GetProperty("minecraft:" + id).GetProperty("states").EnumerateArray().Select(e => e.GetProperty("properties")).ToArray();
+            if (id.EndsWith("_leaves")) Check(states.Any(t => t.GetProperty("persistent").GetString() == "true" && t.GetProperty("distance").GetString() == "1" && t.GetProperty("waterlogged").GetString() == "false"));
+            else foreach (string axis in new[] { "x", "y", "z" }) Check(states.Any(t => t.GetProperty("axis").GetString() == axis));
+        }
+        Console.WriteLine("OK: estados das 32 madeiras e 10 folhagens no registro Vanilla");
         blocks = doc.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet();
         biomes = Directory.GetFiles(Path.Combine(folder, "data/minecraft/worldgen/biome"), "*.json").Select(f => "minecraft:" + Path.GetFileNameWithoutExtension(f)).ToHashSet();
         Console.WriteLine($"Vanilla: {blocks.Count} blocos, {biomes.Count} biomas");
@@ -32,7 +39,21 @@ class Reader(Stream stream) : BinaryReader(stream)
     static IEnumerable<string> Decode(Map m, bool bio)
     {
         var names = ((object[])m["palette"]).Select(v => bio ? (string)v : (string)((Map)v)["Name"]).ToArray();
-        if (blocks != null) foreach (string name in names) Check((bio ? biomes! : blocks).Contains(name)); int bits = Math.Max(bio ? 1 : 4, (int)Math.Ceiling(Math.Log2(names.Length))), n = 64 / bits;
+        if (blocks != null) foreach (string name in names) Check((bio ? biomes! : blocks).Contains(name)); if (!bio)
+        {
+            int pos = 0;
+            foreach (Map entry in (object[])m["palette"])
+            {
+                string id = names[pos]; if (id.EndsWith("_log") || id.EndsWith("_wood"))
+                {
+                    var axis = (string)((Map)entry["Properties"])["axis"]; Check(axis is "x" or "y" or "z"); names[pos] += "@" + axis;
+                }
+                if (id is "minecraft:tall_grass" or "minecraft:large_fern") { var half = (string)((Map)entry["Properties"])["half"]; Check(half is "lower" or "upper"); names[pos] += "@" + half; }
+                if (id.EndsWith("_leaves")) { var state = (Map)entry["Properties"]; Check((string)state["persistent"] == "true" && (string)state["waterlogged"] == "false" && (string)state["distance"] == "1"); }
+                pos++;
+            }
+        }
+        int bits = Math.Max(bio ? 1 : 4, (int)Math.Ceiling(Math.Log2(names.Length))), n = 64 / bits;
         for (int i = 0; i < (bio ? 64 : 4096); i++) yield return names[names.Length == 1 ? 0 : (int)(((long[])m["data"])[i / n] >> (bits * (i % n))) & ((1 << bits) - 1)];
     }
     public static void Verify(string dir, Vertente.IWorld world)
@@ -71,5 +92,8 @@ class Reader(Stream stream) : BinaryReader(stream)
         Check(coords.Count == world.P.N * world.P.N / 256); Console.WriteLine(coords.Count + " chunks verificados"); foreach (var kv in counts) Console.WriteLine(kv);
     }
 }
+
+
+
 
 

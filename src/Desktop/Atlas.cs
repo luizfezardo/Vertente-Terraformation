@@ -10,7 +10,7 @@ class Atlas : Control
     public int Layer, Radius = 8, Slice = 10, Rotation;
     public bool Grid, Three;
     public List<Point> Draft = [], Selection = [];
-    public Action<Point>? Inspect;
+    public Action<Point>? Inspect, InspectTree;
     public Action? Apply;
     public bool Lasso;
     Bitmap? image;
@@ -28,7 +28,7 @@ class Atlas : Control
         var old = zoom; zoom = Clamp(zoom * (e.Delta > 0 ? 1.2f : 1 / 1.2f), .4f, 64); float f = zoom / old;
         offset = new(offset.X * f + (e.X - Width / 2) * (1 - f), offset.Y * f + (e.Y - Height / 2) * (1 - f)); Invalidate();
     }
-    protected override void OnMouseDown(MouseEventArgs e) { Focus(); last = e.Location; if (W == null || Three) return; if (e.Button == MouseButtons.Left) { Draft.Clear(); Draft.Add(WorldPos(e.Location)); Capture = true; } Invalidate(); }
+    protected override void OnMouseDown(MouseEventArgs e) { Focus(); last = e.Location; if (W == null || Three || Layer == 7) return; if (e.Button == MouseButtons.Left) { Draft.Clear(); if (InspectTree != null) { var action = InspectTree; InspectTree = null; action(WorldPos(e.Location)); return; } Draft.Add(WorldPos(e.Location)); Capture = true; } Invalidate(); }
     protected override void OnMouseMove(MouseEventArgs e)
     {
         mouse = e.Location;
@@ -52,15 +52,54 @@ class Atlas : Control
         if (id != revision || IsDisposed) { bitmap.Dispose(); return; }
         image?.Dispose(); image = bitmap; Invalidate();
     }
-    static Bitmap Raster(World W, (int, int, bool, bool, int) opts, CancellationToken token)
+    internal static Bitmap Raster(World W, (int, int, bool, bool, int) opts, CancellationToken token)
 
     {
         var (Layer, Slice, Grid, Three, Rotation) = opts; var w = W; int n = w.N, m = Three ? 2 * n : n; int[] pixels = new int[m * m];
+        static int ColorBlock(string id) => id.Split('@')[0] switch
+        {
+            "air" => 0x161d23,
+            "water" => 0x247bb6,
+            "gravel" => 0x9a9084,
+            "stone" => 0x838789,
+            "andesite" => 0x707472,
+            "diorite" => 0xc4c0ba,
+            "granite" => 0xac7964,
+            "calcite" => 0xe1ddd2,
+            "tuff" => 0x66736b,
+            "deepslate" => 0x474858,
+            "mud" => 0x49424a,
+            "clay" => 0x93a0ab,
+            "sand" => 0xe9d99a,
+            "cobblestone" => 0x686767,
+            "mossy_cobblestone" => 0x69834d,
+            "dirt_path" => 0xc59455,
+            "grass" => 0x709f3b,
+            "tall_grass" => 0x538637,
+            "fern" or "large_fern" => 0x337452,
+            "poppy" => 0xff5737,
+            "dandelion" => 0xffdf46,
+            "azure_bluet" or "oxeye_daisy" => 0xfff9ed,
+            "cornflower" or "blue_orchid" => 0x548eed,
+            "allium" => 0xad72db,
+            "snow_block" => 0xd0e3ef,
+            "dirt" => 0x895f43,
+            "coarse_dirt" => 0x916647,
+            "grass_block" => 0x89ac58,
+            var s when s.EndsWith("_ore") => 0xff914c,
+            var s when s.EndsWith("_leaves") || id.Contains('@') => TreeView3D.Tint(id),
+            _ => (int)(0x635844 + (id.Aggregate(0, (h, c) => h * 31 + c) & 0x575757))
+        };
+        if (Layer == 7)
+        {
+            for (int i = 0; i < m; i++) for (int j = 0; j < m; j++) { int y = 319 - j * 384 / m; pixels[j * m + i] = unchecked((int)0xff000000) | ColorBlock(w.Block(i * n / m - n / 2, y, Clamp(Slice, -n / 2, n / 2 - 1))); }
+        }
         int ColorAt(int x, int z, Cell c)
         {
             int value = c.H < c.Water ? 0x3385a9 : c.Top switch { "sand" => 0xe5cb92, "grass_block" => c.Biome switch { "forest" => 0x578552, "taiga" => 0x487464, "jungle" => 0x36864c, _ => 0x98b866 }, "snow_block" => 0xe2edf0, "gravel" => 0x998878, _ => 0x999c94 };
-            if (w.Flora.ContainsKey(w.Index(x, z) + (c.H + 65) * n * n)) value = 0x174b38;
-            if (c.Road) value = 0xd6a36b;
+            if (c.Top != "grass_block" && c.H >= c.Water) value = ColorBlock(c.Top); if (c.Water > c.H && Layer == 0 && c.BeforeWater != null) value = 0x226899 + (ColorBlock(c.Top) & 0xfcfcfc) / 4;
+            int canopy = w.Canopy[w.Index(x, z)]; if (canopy > c.H && Layer == 0) value = ColorBlock(w.Block(x, canopy, z));
+            if (c.Road) value = ColorBlock(c.Top);
             if (c.Ore != null && Layer is 0 or 4) value = 0x513d40 + (int)(c.Weight * .75) * 0x010000 + (int)(c.Weight * .4) * 0x100;
             if (Layer == 1) value = 0x40505b + Clamp(c.H + 25, 0, 150) * 0x010101;
             if (Layer == 2) value = 0x2141ac + c.Heat * 0x020000 - c.Heat;
@@ -68,13 +107,13 @@ class Atlas : Control
             if (Layer == 4 && c.Ore == null) value = 0x39464b;
             if (Layer == 5) value = c.River ? 0x54ddff : c.Water > c.H ? 0x236597 : 0x404b48;
             if (Layer == 6) value = w.Block(x, Slice, z) switch { "air" => 0x151b20, "water" => 0x3680af, "deepslate" => 0x444858, "stone" => 0x818685, "granite" => 0xa37965, "andesite" => 0x666963, "diorite" => 0xbebdae, var s when s.EndsWith("_ore") => 0xff914c, _ => 0x729860 };
-            int l = Layer == 6 ? 0 : Clamp((w.At(x - 1, z).H + w.At(x, z - 1).H - 2 * c.H) * 13, -65, 55);
+            if (Layer == 6) value = ColorBlock(w.Block(x, Slice, z)); int l = Layer == 6 ? 0 : Clamp((w.At(x - 1, z).H + w.At(x, z - 1).H - 2 * c.H) * 13, -65, 55);
             if (c.Water > c.H && Layer == 0) l = -Min(55, 2 * (c.Water - c.H));
             if (Layer == 1 && c.H % 10 == 0) l -= 28;
             if (Grid && (x % 16 == 0 || z % 16 == 0)) l -= 30;
             return Color.FromArgb(Clamp((value >> 16) + l, 0, 255), Clamp((value >> 8 & 255) + l, 0, 255), Clamp((value & 255) + l, 0, 255)).ToArgb();
         }
-        for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
+        if (Layer != 7) for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
         {
             if (i == 0) token.ThrowIfCancellationRequested(); int a = i, b = j; if (Three) for (int r = 0; r < Rotation % 4; r++) (a, b) = (b, n - 1 - a);
             int x = a - n / 2, z = b - n / 2; var c = w.At(x, z); int col = ColorAt(x, z, c);
@@ -82,7 +121,15 @@ class Atlas : Control
             else
             {
                 int u = n - 1 + i - j, v = Clamp(n / 2 + (i + j) / 2 - (Vertical.Surface(c) - w.P.Sea) * Min(n, 256) / 190, 0, m - 1);
+                if (Layer == 0 && w.Canopy[w.Index(x, z)] > c.H) col = Color.FromArgb(68, 94, 55).ToArgb();
                 for (int t = v; t < Min(m, v + Max(12, n / 5)); t++) { pixels[t * m + u] = pixels[t * m + u + 1] = t <= v + 1 ? col : unchecked((int)0xff514b40); }
+                if (Layer == 0) for (int y = c.H + 1; y <= w.Canopy[w.Index(x, z)]; y++)
+                {
+                    string block = w.Block(x, y, z); if (block == "air" || block == "water") continue;
+                    int sy = n / 2 + (i + j) / 2 - (y - w.P.Sea) * Min(n, 256) / 190;
+                    int tint = unchecked((int)0xff000000) | ColorBlock(block);
+                    for (int py = sy; py <= sy + 1; py++) if ((uint)py < m) pixels[py * m + u] = pixels[py * m + u + 1] = tint;
+                }
             }
         }
         var image = new Bitmap(m, m); var d = image.LockBits(new(0, 0, m, m), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
@@ -100,6 +147,11 @@ class Atlas : Control
         g.DrawEllipse(Pens.White, mouse.X - r, mouse.Y - r, 2 * r, 2 * r);
     }
 }
+
+
+
+
+
 
 
 
