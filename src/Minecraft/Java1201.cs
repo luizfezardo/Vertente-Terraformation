@@ -97,7 +97,7 @@ public class Java1201 : IExporter
                         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(idx), (int)(f.Position / 4096) * 256 + count);
                         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(idx + 4096), (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                         byte[] len = new byte[4]; BinaryPrimitives.WriteInt32BigEndian(len, b.Length + 1); f.Write(len); f.WriteByte(2); f.Write(b); f.Position = (f.Position + 4095) / 4096 * 4096;
-                        progress?.Report(++done * 100 / (4 * m * m));
+                        int prev = done * 100 / (4 * m * m); done++; int pct = done * 100 / (4 * m * m); if (pct > prev) progress?.Report(pct);
                     }
                 }
                 f.SetLength(f.Position); f.Position = 0; f.Write(header);
@@ -107,4 +107,5 @@ public class Java1201 : IExporter
         catch { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); throw; }
     }
 }
+
 

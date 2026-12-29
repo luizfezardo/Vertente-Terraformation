@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-<Package Name="Vertente" Manufacturer="Vertente" Version="0.1.0" UpgradeCode="2516BF20-B14C-4935-899C-75E73D52A05A" Scope="perUser">
+<Package Name="Vertente" Manufacturer="Vertente" Version="0.2.0" UpgradeCode="2516BF20-B14C-4935-899C-75E73D52A05A" Scope="perUser">
 <MajorUpgrade DowngradeErrorMessage="Já existe uma versão mais recente."/>
 <MediaTemplate EmbedCab="yes"/>
 <StandardDirectory Id="LocalAppDataFolder">
@@ -17,3 +17,4 @@
 </Component></Directory></StandardDirectory>
 <Feature Id="Main"><ComponentRef Id="App"/></Feature>
 </Package></Wix>
+

@@ -1,9 +1,16 @@
 namespace Vertente;
 
-public record Stroke(string Tool, int X, int Z, int Radius, int Power, string Material, int Min, int Max, int Depth = 0, int Size = 5, string Host = "*", bool Square = false, int[]? Area = null);
+public record Stroke(string Tool, int X, int Z, int Radius, int Power, string Material, int Min, int Max, int Depth = 0, int Size = 5, string Host = "*", bool Square = false, int[]? Area = null, int MaxDepth = 383, int Pass = 0, int Soft = 33);
 public class Project
 {
     [System.ComponentModel.Browsable(false)] public int Version { get; set; } = 1;
+    public string Name { get; set; } = "Serra";
+    public bool FixedSeed { get; set; }
+    public string PresetName { get; set; } = "Personalizado";
+    public bool RoadsEnabled { get; set; } = true;
+    public bool OreEnabled { get; set; } = true;
+    public bool ForestEnabled { get; set; } = true;
+    public void Roll() { if (!FixedSeed) Seed = BitConverter.ToInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)); }
     public long Seed { get; set; } = 78231;
     public int N { get; set; } = 256;
     public int Sea { get; set; } = 62;
@@ -29,13 +36,14 @@ public class Project
     [System.ComponentModel.Browsable(false)] public List<Stroke> Strokes { get; set; } = [];
     public Project Copy() { var p = (Project)MemberwiseClone(); p.Strokes = [.. Strokes]; return p; }
 }
+public record Deposit(Stroke Brush, float Amount, float Delta, Deposit? Next);
 public struct Cell
 {
     public int H, Water, Heat, Wet, Flow, Trees;
     public string Biome, Top;
     public bool Road, River;
-    public Stroke? Ore;
-    public float Weight;
+    public Stroke? Ore, Plant;
+    public float Weight; public Deposit? Deposits;
 }
 public interface IWorld
 {
@@ -44,3 +52,5 @@ public interface IWorld
     string Block(int x, int y, int z);
 }
 public interface IExporter { void Save(IWorld w, string path, IProgress<int>? progress = null, CancellationToken token = default); }
+
+

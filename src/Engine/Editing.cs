@@ -34,8 +34,12 @@ public partial class World
                 if (d > 1) continue; ref var c = ref Map[Index(x, z)];
                 float k = (float)Min(1, (1.04 - d) * 3);
                 int Limit(int a) => Clamp(a, Max(-60, s.Min), Min(295, s.Max));
-                if (s.Tool == "Minério") { c.Ore = s; c.Weight = Max(c.Weight, k); continue; }
-                if (s.Tool == "Apagar veio") { c.Ore = null; c.Weight = 0; continue; }
+                if (s.Tool == "Estrada" && !P.RoadsEnabled) continue; if (s.Tool == "Minério")
+                {
+                    if (!P.OreEnabled) continue; if (s.Pass > 0) k = (float)Clamp((1 - d) / Max(.001, s.Soft * .01), 0, 1);
+                    c.Deposits = AddDeposit(c.Deposits, s, k * s.Power); c.Ore = s; c.Weight = c.Deposits.Amount; continue;
+                }
+                if (s.Tool == "Apagar veio") { c.Deposits = null; c.Ore = null; c.Weight = 0; continue; }
                 if (c.H < s.Min || c.H > s.Max) continue;
                 switch (s.Tool)
                 {
@@ -43,7 +47,7 @@ public partial class World
                     case "Nivelar": c.H = Limit((int)Round(c.H + (s.Power - c.H) * k)); break;
                     case "Suavizar": int avg = (At(x - 1, z).H + At(x + 1, z).H + At(x, z - 1).H + At(x, z + 1).H) / 4; c.H = Limit((int)Round(c.H + (avg - c.H) * k)); break;
                     case "Estrada": c.Road = true; c.Trees = 0; c.Top = s.Material; c.H = Limit(Max(c.Water, (int)Round(c.H + (h - c.H) * k))); break;
-                    case "Vegetação": c.Trees = s.Power; break;
+                    case "Vegetação": if (!c.Road) { c.Trees = s.Power; c.Plant = s; if (c.H >= c.Water) c.Top = "grass_block"; } break;
                     case "Bioma": c.Biome = s.Material; break;
                     case "Material": c.Top = s.Material; break;
                     case "Lago": c.Water = Limit(h); c.H = Limit(Min(c.H, h - Max(1, s.Power / 10))); c.Biome = "river"; break;
@@ -52,19 +56,33 @@ public partial class World
     }
     public Dictionary<int, string> Flora = new();
     int Key(int x, int y, int z) => Index(x, z) + (y + 64) * N * N;
+    static Deposit AddDeposit(Deposit? first, Stroke s, float amt)
+    {
+        Deposit? old = null;
+        Deposit? Strip(Deposit? v) { if (v == null) return null; if (v.Brush.Material == s.Material) { old = v; return v.Next; } return v with { Next = Strip(v.Next) }; }
+        var rest = Strip(first); float total = old?.Amount ?? 0;
+        if (s.Pass == 0) return new(s, amt, amt, rest);
+        if (old?.Brush.Pass == s.Pass) { total -= old.Delta; amt = Max(amt, old.Delta); }
+        return new(s, Min(200, total + amt), amt, rest);
+    }
     void Forest()
     {
-        Flora.Clear(); long seed = P.TreeSeed ?? P.Seed + 211;
+        Flora.Clear(); if (!P.ForestEnabled) return; long seed = P.TreeSeed ?? P.Seed + 211;
         for (int z = -N / 2 + 2; z < N / 2 - 2; z++) for (int x = -N / 2 + 2; x < N / 2 - 2; x++)
         {
-            var c = At(x, z); uint a = Hash(seed, x, z);
-            if (c.Road || c.H < c.Water || c.Top != "grass_block" || a % 3000 >= c.Trees) continue;
+            if (x == 0) options.CancellationToken.ThrowIfCancellationRequested(); var c = At(x, z); uint a = Hash(seed, x, z);
+            if (c.Road || c.H < c.Water || c.Top != "grass_block" || a % (c.Plant == null ? 3000u : 650u) >= c.Trees) continue;
             bool ok = true;
             for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++)
             {
                 var v = At(x + i, z + j); if (v.Road || Abs(c.H - v.H) > 3 || Flora.ContainsKey(Key(x + i, v.H + 1, z + j))) ok = false;
             }
             if (!ok) continue; int h = 5 + (int)(a % 3); string kind = c.Biome == "taiga" ? "spruce" : c.Biome == "jungle" ? "jungle" : a % 5 == 1 ? "birch" : "oak";
+            if (c.Plant is Stroke plant)
+            {
+                if (plant.Material == "Personalizada") { h = 8; kind = "oak"; for (int j = -1; j <= 1; j += 2) Flora[Key(x + j, c.H + 5, z)] = "oak_log"; }
+                else if (plant.Material is "spruce" or "birch" or "oak" or "cherry" or "jungle" or "acacia" or "dark_oak" or "mangrove") kind = plant.Material;
+            }
             for (int t = h - 2; t <= h + 1; t++) for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++)
                 if (i * i + j * j <= (t >= h ? 2 : 5) && c.H + t > At(x + i, z + j).H) Flora.TryAdd(Key(x + i, c.H + t, z + j), kind + "_leaves");
             for (int t = 1; t <= h; t++) Flora[Key(x, c.H + t, z)] = kind + "_log";
@@ -78,12 +96,16 @@ public partial class World
         if (depth < 4) return c.Top == "sand" ? "sandstone" : "dirt";
         if (P.Caves && y > -60 && depth > 7 && Abs(Noise(x / 24d, z / 24d, 91, y / 16d)) < .115 && Abs(Noise(x / 29d, z / 29d, 92, y / 18d)) < .2) return y < -48 ? "water" : "air";
         string rock = y < 0 ? "deepslate" : ((int)(y + 12 * Noise(x / 44d, z / 44d, 99) + 20) / 9 % 8) switch { 1 => "granite", 4 => "andesite", 6 => "diorite", _ => "stone" };
-        if (c.Ore is Stroke s && y >= s.Min && y <= s.Max && depth >= s.Depth && (s.Host == "*" || s.Host == rock))
-        {
-            double size = Max(1, s.Size), v = Noise(x / size, z / size, 123, y / size * 1.6);
-            if (Abs(v) < .003 * s.Power * c.Weight && Noise(x / size, z / size, 124, y / size) > 0.22) return (y < 0 ? "deepslate_" : "") + s.Material;
-        }
+        for (var deposit = c.Deposits; deposit != null; deposit = deposit.Next)
+            if (deposit.Brush is Stroke s && y >= s.Min && y <= s.Max && depth >= s.Depth && depth <= s.MaxDepth && (s.Host == "*" || s.Host == rock))
+            {
+                double size = Max(1, s.Size), v = Noise(x / size, z / size, 123, y / size * 1.6);
+                if (Abs(v) < .003 * deposit.Amount && Noise(x / size, z / size, 124, y / size) > 0.22) return (y < 0 ? "deepslate_" : "") + s.Material;
+            }
         return rock;
     }
 }
+
+
+
 

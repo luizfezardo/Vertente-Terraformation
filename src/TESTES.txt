@@ -1,6 +1,23 @@
+Vanilla: 1003 blocos, 64 biomas
 4 chunks verificados
 [minecraft:stone, 132096]
 [minecraft:air, 261120]
+Diamante 35% = 2152, 185% = 9996
+16 chunks verificados
+[minecraft:bedrock, 4096]
+[minecraft:deepslate, 258048]
+[minecraft:stone, 222968]
+[minecraft:andesite, 36864]
+[minecraft:diorite, 35171]
+[minecraft:granite, 34969]
+[minecraft:dirt, 12288]
+[minecraft:grass_block, 3934]
+[minecraft:air, 946428]
+[minecraft:oak_log, 1400]
+[minecraft:oak_leaves, 6540]
+[minecraft:diamond_ore, 9996]
+[minecraft:oak_planks, 113]
+[minecraft:mud_bricks, 49]
 Veios: 9454, canais: 3020
 256 chunks verificados
 [minecraft:bedrock, 65536]

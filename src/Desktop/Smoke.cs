@@ -7,14 +7,33 @@ partial class Studio
         WindowState = FormWindowState.Normal; ClientSize = new(1280, 800); Opacity = 0; Show(); Application.DoEvents();
         var w = new World(Store.Load(Path.Combine(dir, "Serra-Demo.vertente"))).Generate();
         if (ore.Text != "iron_ore" || material.Text != "gravel") throw new InvalidOperationException("Combo"); history.Set(w.P); grid.SelectedObject = w.P; right.AutoScrollPosition = Point.Empty; atlas.W = w;
+        ShowHome(dir);
+        var ticks = 0;
+        using var heartbeat = new System.Windows.Forms.Timer { Interval = 15 };
+        heartbeat.Tick += (_, _) => ticks++; heartbeat.Start();
+        settings = w.P.Copy(); settings.N = 512; settings.FixedSeed = true; Generate();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (cancel != null && clock.Elapsed.TotalSeconds < 90) { Application.DoEvents(); Thread.Sleep(3); }
+        if (cancel != null || atlas.W?.N != 512 || ticks == 0 || P.Seed != w.P.Seed) throw new Exception("loading");
+        File.WriteAllText(Path.Combine(dir, "Carga.txt"), $"512 x 512 • {clock.ElapsedMilliseconds} ms • {ticks} eventos de temporizador processados durante a operação");
+        heartbeat.Stop(); history.Set(w.P); atlas.W = w; grid.SelectedObject = w.P;
+        Choose("Estrada"); if (!right.Contains(material) || right.Contains(ore)) throw new Exception("Estrada");
+        Choose("Vegetação"); if (!right.Contains(tree) || right.Contains(material)) throw new Exception("Vegetação");
+        Choose("Minério"); if (!right.Contains(ore) || right.Contains(tree) || right.Contains(grid)) throw new Exception("Minério");
         foreach (bool iso in new[] { false, true })
         {
-            atlas.Three = iso; atlas.Render(); PerformLayout();
+            atlas.Three = iso; var task = atlas.RenderAsync(default); while (!task.IsCompleted) { Application.DoEvents(); Thread.Sleep(5); }
+            task.GetAwaiter().GetResult(); PerformLayout();
             using Bitmap screenshot = new(Width, Height); DrawToBitmap(screenshot, new(0, 0, Width, Height));
             screenshot.Save(Path.Combine(dir, iso ? "3D.png" : "2D.png"), System.Drawing.Imaging.ImageFormat.Png);
         }
     }
 }
+
+
+
+
+
 
 
 

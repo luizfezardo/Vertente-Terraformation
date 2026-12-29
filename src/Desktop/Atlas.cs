@@ -42,15 +42,26 @@ class Atlas : Control
         Invalidate();
     }
     protected override void OnMouseUp(MouseEventArgs e) { if (e.Button == MouseButtons.Left && Draft.Count > 0) { if (Lasso) Selection = [.. Draft]; else Apply?.Invoke(); Draft.Clear(); Invalidate(); } }
-    public void Render()
+    int revision;
+    public async void Render() { try { await RenderAsync(default); } catch (Exception ex) { MessageBox.Show(ex.Message); } }
+    public async Task RenderAsync(CancellationToken token)
     {
-        if (W == null) return; var w = W; int n = w.N, m = Three ? 2 * n : n; int[] pixels = new int[m * m];
+        if (W == null) return;
+        int id = ++revision; var world = W; var opt = (Layer, Slice, Grid, Three, Rotation);
+        var bitmap = await Task.Run(() => Raster(world, opt, token));
+        if (id != revision || IsDisposed) { bitmap.Dispose(); return; }
+        image?.Dispose(); image = bitmap; Invalidate();
+    }
+    static Bitmap Raster(World W, (int, int, bool, bool, int) opts, CancellationToken token)
+
+    {
+        var (Layer, Slice, Grid, Three, Rotation) = opts; var w = W; int n = w.N, m = Three ? 2 * n : n; int[] pixels = new int[m * m];
         int ColorAt(int x, int z, Cell c)
         {
             int value = c.H < c.Water ? 0x3385a9 : c.Top switch { "sand" => 0xe5cb92, "grass_block" => c.Biome switch { "forest" => 0x578552, "taiga" => 0x487464, "jungle" => 0x36864c, _ => 0x98b866 }, "snow_block" => 0xe2edf0, "gravel" => 0x998878, _ => 0x999c94 };
             if (w.Flora.ContainsKey(w.Index(x, z) + (c.H + 65) * n * n)) value = 0x174b38;
             if (c.Road) value = 0xd6a36b;
-            if (c.Ore != null && Layer is 0 or 4) value = 0xe27853;
+            if (c.Ore != null && Layer is 0 or 4) value = 0x513d40 + (int)(c.Weight * .75) * 0x010000 + (int)(c.Weight * .4) * 0x100;
             if (Layer == 1) value = 0x40505b + Clamp(c.H + 25, 0, 150) * 0x010101;
             if (Layer == 2) value = 0x2141ac + c.Heat * 0x020000 - c.Heat;
             if (Layer == 3) value = 0x223637 + c.Wet * 0x0102;
@@ -65,7 +76,7 @@ class Atlas : Control
         }
         for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
         {
-            int a = i, b = j; if (Three) for (int r = 0; r < Rotation % 4; r++) (a, b) = (b, n - 1 - a);
+            if (i == 0) token.ThrowIfCancellationRequested(); int a = i, b = j; if (Three) for (int r = 0; r < Rotation % 4; r++) (a, b) = (b, n - 1 - a);
             int x = a - n / 2, z = b - n / 2; var c = w.At(x, z); int col = ColorAt(x, z, c);
             if (!Three) pixels[j * m + i] = col;
             else
@@ -74,8 +85,8 @@ class Atlas : Control
                 for (int t = v; t < Min(m, v + Max(12, n / 5)); t++) { pixels[t * m + u] = pixels[t * m + u + 1] = t <= v + 1 ? col : unchecked((int)0xff514b40); }
             }
         }
-        image?.Dispose(); image = new Bitmap(m, m); var d = image.LockBits(new(0, 0, m, m), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
-        Marshal.Copy(pixels, 0, d.Scan0, pixels.Length); image.UnlockBits(d); Invalidate();
+        var image = new Bitmap(m, m); var d = image.LockBits(new(0, 0, m, m), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+        Marshal.Copy(pixels, 0, d.Scan0, pixels.Length); image.UnlockBits(d); return image;
     }
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -89,3 +100,5 @@ class Atlas : Control
         g.DrawEllipse(Pens.White, mouse.X - r, mouse.Y - r, 2 * r, 2 * r);
     }
 }
+
+

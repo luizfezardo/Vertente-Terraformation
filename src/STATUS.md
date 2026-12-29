@@ -1,29 +1,26 @@
-# Vertente 0.1 • estado da entrega
+# Vertente Studio 0.2 • resultado real
 
-Versão funcional inicial. O objetivo de confirmar o carregamento no Minecraft permanece aberto. Não há instalação de Java Edition 1.20.1 na pasta padrão examinada. Nenhuma afirmação de compatibilidade em jogo decorre da leitura estrutural.
+Continuação da solução 0.1. O estado anterior está em Historico-0.1.md. A cópia em v02 não substituiu os arquivos originais. O MSI usa o mesmo UpgradeCode e atualiza a instalação anterior. Guarde projetos de trabalho fora da pasta do aplicativo.
 
-| Área | Implementado | Limites |
-|---|---|---|
-| Solução | Cinco projetos C# .NET 10, interfaces e grafo, cancelamento e progresso | WinForms no lugar de Avalonia. Sem MVVM completo, plugins binários ou gerenciador de módulos |
-| Sementes | Hash espacial de 64 bits, domínios separados e semente de flora fixável | Não há painel individual de sementes para todas as etapas |
-| Relevo | Ruído de valores interpolado, oitavas fractais, cristas, deformação, máscara de ilha e base PNG | Sem Perlin, Simplex, celular, GeoTIFF ou precisão de 16 bits |
-| Erosão e hidrologia | Suavização, Priority-Flood com D8, lagos, canais de largura variável e escavação | Sem transporte de sedimentos, simulação hidráulica ou térmica completa, deltas dedicados ou controle físico da água após atualizações no jogo |
-| Clima e biomas | Calor, umidade, altitude, contribuição do escoamento e pintura | Sem ventos, insolação ou sombra de chuva. Bioma de superfície repetido nas alturas |
-| Geologia e cavernas | Estratos deformados, solos, rochas, túneis por interseção de campos 3D, inundação profunda opcional via módulo de cavernas | Sem editor volumétrico ou tipos avançados de cavernas |
-| Recursos | Oito minérios, variantes profundas, máscara X/Z, intensidade, ruído 3D, escala, rocha, profundidade mínima e Y | Uma máscara ativa por coluna, sem pureza, orientação, profundidade máxima ou estimador interativo |
-| Flora | Carvalho, bétula, pinheiro e selva simplificados, copa persistente, afastamento e exclusão viária | Sem L-systems, colonização espacial, sub-bosque ou catálogo completo |
-| Editor | Pincéis redondos e quadrados, laço, reaplicação das marcas, desfazer/refazer, lago e 12 presets parametrizados | Sem gerenciador completo de camadas ou regiões nomeadas, régua, conta-gotas e seleções booleanas. Presets vulcânico e cânion são aproximações por parâmetros |
-| Estradas | Desenho interpolado, largura, média local do traçado, material e exclusão de árvores | Sem rotas automáticas, pontes, acostamentos, inclinação máxima, splines ou estruturas |
-| Visualização | Mapas temáticos, grade, zoom, corte horizontal, vista isométrica em software e rotação em 90 graus | Sem OpenGL, câmera livre, corte vertical, LOD ou edição em 3D |
-| Desempenho | Cache da superfície, geração paralela e exportação em lotes por região | Superfície inteira em RAM, sem tiles LRU ou invalidação regional. Máximo configurado 2048, testes até 256. Geração de blocos em mundos maiores pode demorar |
-| Projetos | SQLite v1 com Brotli, backup, recuperação e pinceladas | Sem migração, Zstd ou persistência da pilha de desfazer. Apenas configurações aplicadas são salvas |
-| Exportação | Adaptador 1.20.1 DataVersion 3465, NBT, Anvil, quatro heightmaps, sinal de recálculo de luz, borda, spawn, pasta e ZIP | Sem teste no cliente ou servidor, sem outras versões. Testes de leitura cobrem pasta com exterior vazio. ZIP da interface e exterior Vanilla não exercitados |
-| Distribuição | EXE autônomo Windows x64, ZIP e MSI WiX por usuário | Sem assinatura, instalação ou desinstalação real. MSI inclui projeto, manual e programa. O mundo exportado acompanha o ZIP |
+## Minecraft Java 1.20.1 • validação parcial
 
-## Verificação
+O mundo ainda não foi aberto no jogo. Foi localizado o cliente 1.20.1 no CurseForge. O launcher ativo mostrava apenas um perfil 1.20.1 com Fabric e uma sessão 26.4.1 já estava em jogo. Não encerrei a partida nem iniciei uma segunda instância. Também encontrei o JAR local do servidor 1.20.1 (SHA-1 84194A2F286EF7C14ED7CE0090DBA59902951553). O teste de servidor dedicado depende de confirmação do aceite da EULA. Não alterei eula.txt. A inspeção visual no cliente, a iluminação recalculada, o spawn, o comportamento dos fluidos, a transição para chunks novos, a gravação e reabertura pelo jogo continuam sem comprovação.
 
-- SDK 10.0.405. Compilação Release da solução com zero erros e avisos. Publicação self-contained e teste de renderização com projeto de demonstração em 2D e 3D. Sem teste manual completo de todos os controles.
-- Suíte de integração executada com sucesso. Comparação sequencial/paralela, semente de árvores, cache, presença de rios, ausência inicial de máscaras, limites de veios, exclusão de árvores no piso, projeto, histórico e recusa de sobrescrita. O teste de continuidade é indireto via comparação global dos chunks. Não há tiles separados.
-- Mundo plano 32 × 32 e Serra-Demo 256 × 256 com 4 e 256 chunks. Leitura de level.dat e dos NBT dos chunks por fNbt e por leitor próprio. Reconstrução de paletas e comparação de cada bloco e amostra de bioma ao modelo, incluindo coordenadas negativas. Isso não valida a semântica de todos os campos pelo jogo. Veja TESTES.txt.
-- Demonstração com 3.020 células marcadas como canal, 818.439 blocos de água, 1.457 de pedregulho e 9.454 de minério de ferro, dos quais 3.723 em ardósia. Os resultados são específicos desta semente e das marcas do projeto.
-- WiX 5.0.2 compilou o MSI. O executável extraído do MSI tem o mesmo SHA-256 que o portátil, E6050D29CA2E0E4774EA42F44DBB4F59E76CD086F3235F083A888FE594D20354.
+Executei a classe net.minecraft.data.Main do JAR com Java 17 e opções --server --reports. O gerador de dados Vanilla forneceu 1.003 identificadores de bloco e 64 biomas. A suíte verificou os identificadores nas paletas exportadas. Não executou o servidor de jogo. O leitor próprio verificou cada bloco e amostra de bioma contra o modelo, e fNbt analisou os documentos NBT. Não há validação integral dos estados no motor do jogo.
+
+## Testes realizados
+
+- TESTES.txt registra 4 + 16 + 256 chunks relidos, inclusive coordenadas negativas. O leitor aceita o caminho da pasta generated do gerador de dados como segundo argumento após o destino. Sem ele, a comparação com os registros oficiais fica desativada.
+- O mundo Test02-Camadas tem 64 × 64 blocos. Na mesma semente, 35% gerou 2.152 diamantes no modelo. Com 185% foram 9.996, também relidos no Anvil. Os números variam com a semente aleatória da suíte. A profundidade testada foi de 15 a 55 blocos. Leitura confirmou 113 tábuas de carvalho, 49 tijolos de lama e vegetação. O exemplo Serra-Demo tem 1.457 blocos de estrada e 9.454 minérios de ferro.
+- Verificações de semente fixa e sorteada, relevo diferente entre sementes, igualdade serial/paralela, cache, cancelamento do motor, máscaras, histórico, persistência de projeto com marcas e configurações. O executável abriu o projeto Serra-Demo da 0.1.
+- Teste --smoke no executável publicado, tela inicial, troca dos painéis de estrada, vegetação e minério, capturas 2D/3D e geração fixa de 512 × 512 em 1.796 ms com 109 eventos de temporizador na interface. Não é um benchmark universal. Não reproduzi um travamento específico do usuário com passos conhecidos. Identifiquei renderização síncrona e excesso de callbacks. A rasterização e o salvamento automático passaram para tarefas de fundo. A exportação agora limita notificações por percentual. A interface informa a etapa de geração. Não há garantia de latência em mapas grandes, importação PNG e gravação manual.
+- A solução e o portátil foram compilados. Instalação e desinstalação reais não exercitadas. Pacotes sem assinatura digital.
+
+## Mudanças e pendências
+
+- Desktop usa a paleta e as colunas do HTML 0.6, com painel contextual, tabela em Ajuda, tela inicial, recentes, configurações, predefinições e camadas ativas. A correspondência visual é parcial. Faltam ícones, controles deslizantes, navegação e composição exatas, edição regional completa, importação de JSON do protótipo e dimensões retangulares. A grade de propriedades ainda usa nomes técnicos em inglês.
+- Projetos usam o formato SQLite v1 com propriedades opcionais adicionais. A geração padrão sorteia 64 bits e a edição reaplica as marcas sem sortear. Desfazer e refazer persistem somente na sessão. Sem migração avançada ou Zstandard.
+- Depósitos separados por tipo com intensidade cumulativa, intervalo relativo, Y e suavização. A última marca do mesmo tipo redefine os limites locais. Faltam pincel separado para deslocar centro vertical, redução por botão direito, apagamento seletivo, estimativas, pureza e orientação. A prévia mostra a máscara mais recente.
+- Vegetação conta com seleção de troncos e copas Vanilla simplificados e modelo personalizado com ramificações fixas. Não há L-systems, colonização espacial ou editor de arquitetura de árvore. Materiais adicionais e exclusão de vegetação nas estradas funcionam. Faltam rotas automáticas, pontes, splines, mistura de blocos e limite de inclinação.
+- As demais limitações de Historico-0.1.md continuam, incluindo erosão hidráulica completa, controles de cavernas, clima avançado, estruturas, tiles LRU, plug-ins dinâmicos, seleções booleanas, camadas com prioridades e opacidade, câmera livre e aceleração 3D. A versão é incremental e não cobre toda a especificação original.
+A extração do MSI 0.2 confirmou SHA-256 idêntico entre o executável instalado no pacote e o portátil.
