@@ -1,76 +1,61 @@
-# Histórico de atualizações
+# Changelog
 
-## 0.4.0 — Paisagens e mundo vivo
+## 0.4.0 - 28/12/2026
 
-**28/12/2026** · Próxima versão pública após 0.3; consolida as compilações internas 0.4.0 (árvores e florestas) e 0.5.0 (paisagens e mundo vivo). Binários originais identificados internamente como 0.5.0.
+Release pública com as alterações das compilações internas 0.4.0 e 0.5.0.
 
-### Motor de geração e geologia
+### Adicionado
 
-- Motor Avançado com densidade 3D de cavernas sob uma superfície editável; motor Legado preservado.
-- Controles de geologia, clima, vales, erosão, cavidades, cobertura, formações naturais e cortes verticais/horizontais.
-- Projetos antigos continuam legíveis; regeneração pode alterar a hidrografia e a vegetação.
+- Motor Avançado, mantendo o Legado para projetos anteriores.
+- Controles de terreno, clima, geologia, cobertura e cortes do mapa.
+- Cota de água global e por gesto (padrão Y 63), reservatórios subterrâneos e materiais ponderados nos leitos, margens e estradas.
+- Biblioteca de árvores, editor de espécies, galerias, sete presets procedurais e oito famílias Vanilla simplificadas.
+- Troncos curvos, ramificações, copas variadas, plantas baixas e altas, flores, pedras e troncos caídos.
 
-![Menu inicial e escolha do motor](docs/imagens/v04-menu-inicial.png)
+![Menu inicial](docs/imagens/v04-menu-inicial.png)
 
-![Motor avançado: projeto Veredas](docs/imagens/v04-veredas-3d.png)
-
-### Correção dos riscos diagonais
-
-A investigação reproduziu o problema em Planícies medievais, 512 × 512, seed de teste 78231. O desempate por índice linear em cotas iguais do Priority-Flood favorecia trajetos para noroeste. A correção mudou o desempate e o cálculo de drenagem, manteve saídas terminais e separou a escavação do cálculo de fluxo.
-
-| Variante | Partidas com pelo menos 16 passos retos | Maior reta (passos) |
-|---|---:|---:|
-| Anterior | 532 | 57 |
-| Só desempate | 0 | 7 |
-| Legado corrigido | 0 | 15 |
-| Avançado | 0 | 13 |
-
-| Antes | Depois no Legado |
-|---|---|
-| ![Antes da correção](docs/imagens/v04-drenagem-antes.png) | ![Depois da correção](docs/imagens/v04-drenagem-depois-legado.png) |
-
-![Motor Avançado na mesma seed: outro relevo](docs/imagens/v04-drenagem-avancado.png)
-
-O motor Avançado muda o relevo, portanto sua imagem não isola apenas a drenagem. As métricas completas e os rasters estão no [pacote de comparações](downloads/Vertente-0.4-comparacoes.zip).
-
-### Rio, lago e superfícies
-
-- Nível global de água padrão Y 63 (topo do bloco Y 62), cota alternativa por gesto e modo subterrâneo.
-- Misturas ponderadas de blocos independentes para leitos, margens e estradas.
-- A cota manual precisa ser compatível com o relevo e a capacidade da margem; o traçado ainda pode ser interrompido em encostas.
-
-![Várzea: água, materiais, estradas e vegetação](docs/imagens/v04-varzea-2d.png)
-
-### Árvores, florestas e mundo vivo
-
-- Modos Automático, Vanilla e Procedural, biblioteca, presets editáveis e misturas ponderadas.
-- Troncos curvos e afilados, raízes, ramificações, folhagem, formatos de copa e variações da geometria.
-- Paletas de materiais, galerias de exemplares por espécie, filtros de solo, altitude, densidade, espaçamento e agrupamento.
-- Grama baixa e alta, flores, arbustos, rochedos e madeira caída.
-- Estados de troncos/orientação e folhas, plantas duplas e heightmaps exportados.
-
-| Editor de espécies — desenvolvimento interno 0.4 | Editor aprimorado — build atual |
-|---|---|
-| ![Editor inicial de espécies](docs/imagens/v04-especies-inicial.png) | ![Editor da build atual](docs/imagens/v04-editor-especies.png) |
+![Editor de espécies](docs/imagens/v04-editor-especies.png)
 
 ![Galeria de carvalhos](docs/imagens/v04-galeria-carvalho.png)
 
 ![Galeria de pinheiros](docs/imagens/v04-galeria-pinheiro.png)
 
-### Testes realizados e limitações
+### Corrigido
 
-- 18 cenários finais de drenagem (três sementes, três tipos de terreno, dois motores); nenhum apresentou 16 passos consecutivos na mesma direção.
-- 844 chunks em 17 mundos relidos, com 24 seções por chunk, DataVersion 3465 e conferência de blocos/biomas. Na compilação interna anterior: 744 chunks em 15 mundos.
-- Sete modelos procedurais e oito famílias Vanilla simplificadas, geometria e filtros testados; validação de teto Y 319, reabertura de projetos, paralelismo e paletas.
-- Medianas locais de 495 ms (Legado) e 882 ms (Avançado) em mapas 512 × 512 no estudo; sem exportação. Não é um benchmark universal.
-- O executável abriu os exemplos e produziu capturas reais; MSI compilado e extraído; hash do EXE idêntico ao portátil.
-- **Carregamento no cliente Minecraft 1.20.1 não validado.** Servidor não iniciado na edição atual. Iluminação, atualizações de água e plantas e instalação real continuam pendentes. Não há equivalência integral com Terra, erosão física completa, biomas verticais ou importação .schem/.nbt.
+O problema dos riscos diagonais foi reproduzido em terreno continental, preset Planícies medievais, seed 78231, 512 × 512. Em cotas iguais, o Priority-Flood desempata pelo índice linear; isso favorecia a direção noroeste. A correção usa desempate espacial por seed, cotas contínuas, saídas terminais e escavação separada do fluxo.
 
-[Relatório técnico atual](src/STATUS.md) · [Arquitetura](src/Arquitetura.md) · [Relatório da compilação interna 0.4](src/Historico-0.4.md) · [Resultados detalhados](src/TESTES.txt) · [Downloads](downloads/)
+| Variante | Partidas com 16+ passos retos | Maior reta |
+|---|---:|---:|
+| Antiga | 532 | 57 |
+| Só desempate | 0 | 7 |
+| Legado corrigido | 0 | 15 |
+| Avançado | 0 | 13 |
+
+| Antes | Depois (Legado) |
+|---|---|
+| ![Antes](docs/imagens/v04-drenagem-antes.png) | ![Depois](docs/imagens/v04-drenagem-depois-legado.png) |
+
+![Avançado na mesma seed, com relevo diferente](docs/imagens/v04-drenagem-avancado.png)
+
+![Projeto Várzea](docs/imagens/v04-varzea-2d.png)
+
+### Testes
+
+- 18 cenários finais, três seeds, três tipos de terreno e dois motores. Nenhum apresentou 16 passos consecutivos na mesma direção.
+- 844 chunks relidos em 17 mundos, DataVersion 3465. Conferidos blocos, biomas e estados de vegetação.
+- Geometria de árvores, limites Y, máscaras, paletas e reabertura de projetos testados.
+- Mediana local para geração de 512 × 512: 495 ms no Legado e 882 ms no Avançado, sem exportação.
+- MSI compilado e extraído; SHA-256 do EXE idêntico ao portátil.
+
+### Pendências
+
+- Abertura no Minecraft 1.20.1, iluminação, água, atualização de plantas e instalação/desinstalação real ainda não verificadas.
+- Um traçado manual de água pode ser interrompido em desníveis incompatíveis.
+- Sem biomas verticais, erosão física completa ou importação de árvores .schem/.nbt.
+
+[Status técnico](src/STATUS.md) | [Arquitetura](src/Arquitetura.md) | [Relatório interno anterior](src/Historico-0.4.md) | [Testes](src/TESTES.txt) | [Comparações](downloads/Vertente-0.4-comparacoes.zip)
 
 ---
-
-Notas das versões desktop do Vertente Studio. As imagens abaixo foram obtidas dos próprios executáveis de demonstração. Não são capturas do Minecraft. Cada versão tem documentação técnica detalhada vinculada.
 
 ## 0.3.0 — Hidrografia e relevo
 
@@ -87,7 +72,7 @@ Notas das versões desktop do Vertente Studio. As imagens abaixo foram obtidas d
 - Preservação das estradas e dos cursos naturais durante a edição da água.
 - Referência vertical consistente entre o modelo e os heightmaps exportados.
 
-### Verificações e observações
+### Testes e limitações
 - Em teste controlado sobre plano Y 120, a queda máxima causada pelo gesto de lago passou de 180 para 4 blocos (mesmo cenário de diagnóstico; não é um limite para todos os parâmetros).
 - 676 chunks relidos em 13 mundos; sem divergência nos heightmaps de nove casos controlados de hidrografia e suavização.
 - O executável renderizou as vistas e passou pelos testes de painéis; MSI e portátil compilados.
@@ -116,7 +101,7 @@ Notas das versões desktop do Vertente Studio. As imagens abaixo foram obtidas d
 ### Correções
 - Rasterização e salvamento automático em segundo plano, com indicação das etapas de geração e progresso de exportação.
 
-### Verificações e observações
+### Testes e limitações
 - 276 chunks relidos; testes de concentração mineral, materiais, persistência de projetos, seeds e exclusão de vegetação das estradas.
 - Teste de interface com mapa de 512 × 512 e verificação de troca de painéis.
 - Exportação compatível estruturalmente com registros Vanilla 1.20.1; carregamento no jogo não confirmado.
@@ -140,7 +125,7 @@ Notas das versões desktop do Vertente Studio. As imagens abaixo foram obtidas d
 - Salvamento de projetos, prévias 2D e isométrica e exportação nativa NBT/Anvil para Java Edition 1.20.1.
 - Distribuição inicial Windows x64 com instalador MSI e versão portátil.
 
-### Verificações e observações
+### Testes e limitações
 - Compilação Release e suíte de integração executadas.
 - 260 chunks relidos; comparação dos blocos com o modelo, incluindo coordenadas negativas.
 - Limites iniciais de memória, geração e interface; carregamento no Minecraft ainda não validado.
