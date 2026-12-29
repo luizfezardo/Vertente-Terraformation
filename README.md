@@ -1,4 +1,4 @@
-# Vertente Studio
+# Vertente
 
 **Versão pública 0.4 · Windows x64 · Minecraft Java 1.20.1**
 
