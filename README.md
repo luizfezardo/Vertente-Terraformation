@@ -15,7 +15,8 @@
 <p align="center">
   <a href="#instalação">Instalação</a> &nbsp; · &nbsp;
   <a href="src/Manual.md">Manual</a> &nbsp; · &nbsp;
-  <a href="docs/versoes/0.6.md">Novidades da 0.6</a> &nbsp; · &nbsp;
+  <a href="#como-o-vertente-gera-um-mundo">Como funciona</a> &nbsp; · &nbsp;
+  <a href="#atualizações">Atualizações</a> &nbsp; · &nbsp;
   <a href="ROADMAP.md">Roadmap</a>
 </p>
 
@@ -39,6 +40,89 @@ Com o **Vertente**, você pode partir de uma seed ou começar com um mapa em bra
 [![Um mundo de 2048 blocos exportado pelo Vertente e aberto no Minecraft Java sem mods](docs/visual/minecraft.svg)](docs/imagens/v06-cliente-2048.png)
 
 [Ver outro mundo de teste, com 1056 blocos](docs/imagens/v06-cliente-1056.png) · [Comparações e resultados da versão 0.6](docs/versoes/0.6.md)
+
+## Como o Vertente gera um mundo
+
+O mapa começa como uma grade de colunas. Cada posição `(x, z)` guarda a altura do chão, o nível da água, o clima e o bioma. A coordenada `y` entra em cena quando o programa precisa descobrir qual bloco ocupa uma altura específica daquela coluna.
+
+Em um mundo de **1.024 × 1.024 blocos**, são 1.048.576 colunas. Para calcular o relevo, o Vertente divide a grade em áreas de 64 × 64 que podem ser processadas em paralelo. Os cálculos usam as coordenadas do mundo inteiro, então a paisagem continua de uma área para a outra.
+
+### 1. Da seed à altura do terreno
+
+O [gerador](src/Engine/World.cs) combina a seed com as coordenadas para produzir variações reproduzíveis. É o chamado **ruído procedural**. Pontos próximos tendem a ter valores parecidos, o que permite formar encostas contínuas. Fixe a seed e mantenha os mesmos parâmetros para comparar edições sobre o mesmo relevo de base.
+
+O motor **Legado** combina seis escalas de ruído. A cada passagem, dobra a frequência e reduz o peso pela metade. O **Avançado** usa uma malha triangular, gira as coordenadas entre as passagens e deforma o mapa antes de calcular planícies, cristas e vales.
+
+No [motor Avançado](src/Engine/Fields.cs), a conta final da altura pode ser resumida assim, agrupando a forma do terreno e os detalhes em um único fator.
+
+$$
+H = \mathrm{Sea} + \mathrm{Land} + \mathrm{Relief} \times F
+$$
+
+Com os [valores iniciais do projeto](src/Core/Core.cs) e um fator hipotético de `0,40`, a altura é **62 + 12 + 55 × 0,40 = 96**. Se você dobrar apenas a amplitude `Relief`, o mesmo ponto vai para **118**. A referência continua em 74 e a diferença de altura passa de 22 para 44 blocos.
+
+<details>
+<summary>Como o código mistura uma planície com uma montanha</summary>
+
+A função `Mix` recebe os valores da planície e da montanha, além de um peso `t` entre 0 e 1. A curva suaviza a transição nas duas pontas.
+
+```csharp
+static double Mix(double a, double b, double t) => a + (b - a) * t * t * (3 - 2 * t);
+```
+
+Para `t = 0,25`, a montanha contribui com 15,625% da mistura. No meio, com `t = 0,5`, cada forma contribui com metade. Depois entram o relevo continental, os vales, a costa e os detalhes locais. O gerador limita a altura inicial ao intervalo de −58 a 295 e guarda também o valor arredondado em blocos.
+
+</details>
+
+### 2. Por onde a água passa
+
+Após a erosão opcional, [RouteWater](src/Engine/Watershed.cs) começa pelas bordas e visita primeiro os pontos com menor nível de escoamento. Isso permite identificar depressões e calcular até onde a água poderia subir antes de transbordar.
+
+Cada coluna começa com uma unidade de fluxo. O algoritmo percorre a ordem de visita ao contrário e soma o fluxo de cada coluna ao da próxima no caminho de saída. Se dois afluentes com fluxos de 80 e 120 convergirem em uma coluna sem outras entradas, ela acumula **80 + 120 + 1 = 201**.
+
+O gerador compara o fluxo acumulado com um limite que leva em conta altitude, declive e relevo ao redor. Nos trechos aprovados, o raio inicial do canal cresce com a **raiz quadrada do fluxo**. Quadruplicar o fluxo dobra o raio calculado antes dos arredondamentos e limites de altitude.
+
+### 3. Clima, biomas e solo
+
+O gerador combina altitude, temperatura, umidade e drenagem. No motor Avançado, a parcela de altitude do cálculo final de temperatura é `−0,42 × (H − Sea)`. Uma coluna 50 blocos acima do mar recebe um desconto de **21 pontos** nessa parcela.
+
+Com esses valores, [AssignBiome](src/Engine/World.cs) escolhe o bioma. Por exemplo, em terra seca fora dos rios, com temperatura abaixo de 16 e altura mais de 62 blocos acima do mar, o motor Avançado escolhe `frozen_peaks`. Depois, a [geologia](src/Engine/Strata.cs) e a inclinação ajudam a definir os materiais da coluna.
+
+### 4. O que acontece quando você usa o pincel
+
+O [editor](src/Engine/Editing.cs) reaplica os traços salvos depois de calcular a superfície e antes de distribuir a vegetação. É por isso que uma estrada pintada pode impedir que árvores apareçam no caminho.
+
+![Pincel Elevar sobre terreno plano. Com raio 10 e força 50, o centro sobe cinco blocos e as bordas sobem um.](docs/visual/pincel.svg)
+
+Para o pincel circular **Elevar**, o programa divide a distância ao centro pelo raio e chama o resultado de `d`. Dentro do círculo, calcula o peso `k = min(1, (1,04 − d) × 3)` e arredonda `k × força ÷ 10` para obter a subida em blocos.
+
+A oito blocos do centro, `d = 0,8`. O peso é 0,72 e a subida é **3,6, arredondada para 4 blocos**. O desenho mostra uma única aplicação em terreno plano, sem atingir os limites de altura do pincel.
+
+### 5. Da coluna ao arquivo do Minecraft
+
+Ao consultar um bloco, [Block](src/Engine/Editing.cs) verifica sua altura em relação ao chão, à água e à vegetação. No subsolo, o motor Avançado combina dois campos de ruído 3D para abrir cavernas. Onde a densidade fica negativa e a escavação é permitida, o espaço recebe ar ou, abaixo de Y = −48, água.
+
+O [exportador Java 1.20.1](src/Minecraft/Java1201.cs) agrupa as colunas em **chunks de 16 × 16**. Um mapa quadrado de lado 1.024 gera `(1.024 ÷ 16)² = 4.096` chunks. Cada chunk é dividido em seções de 16 blocos de altura, gravado em NBT e comprimido com zlib. Os arquivos de região `.mca` agrupam até 32 × 32 chunks.
+
+Só depois de concluir e conferir as regiões o exportador renomeia `level.pending` para `level.dat`. Assim, o Minecraft reconhece o mundo quando os dados já estão prontos.
+
+## Atualizações
+
+### [0.6 · Exportação e criação de mundos](docs/versoes/0.6.md)
+
+**29 de dezembro de 2026** · A exportação passou a verificar as regiões antes de liberar o mundo e a procurar um ponto de entrada seco com espaço livre. O editor ganhou geração em áreas selecionadas de um mundo em branco, catálogo de 19 biomas e novos controles de vegetação.
+
+Nos testes registrados, foram conferidos **40.472 chunks** em seis tamanhos de mapa. Quatro mundos também foram abertos no Minecraft Java 1.20.1.
+
+| Versão | Principais mudanças |
+| --- | --- |
+| [0.5](docs/versoes/0.5.md) | Ajustes nas margens dos rios, redução de água em altitude e busca de um ponto de entrada seguro em todo o mapa. |
+| [0.4](docs/versoes/0.4.md) | Motor Avançado, controles de clima e geologia, reservatórios subterrâneos e cortes do terreno. |
+| [0.3](docs/versoes/0.3.md) | Ferramentas separadas para rios e lagos, relevo regional e prévia do nível da água. |
+| [0.2](docs/versoes/0.2.md) | Painéis por ferramenta, seeds fixas ou aleatórias e pintura de jazidas por profundidade. |
+| [0.1](docs/versoes/0.1.md) | Primeira versão desktop com pincéis, laço, prévia isométrica e exportação Anvil. |
+
+[Histórico completo](CHANGELOG.md) · [Downloads anteriores](docs/versoes/README.md) · [Próximos passos](ROADMAP.md)
 
 ## Instalação
 
