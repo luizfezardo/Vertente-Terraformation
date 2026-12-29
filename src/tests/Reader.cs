@@ -61,8 +61,8 @@ partial class Reader(Stream stream) : BinaryReader(stream)
         new fNbt.NbtFile().LoadFromFile(dir + "/level.dat"); using var level = new Reader(new GZipStream(File.OpenRead(dir + "/level.dat"), CompressionMode.Decompress));
         var meta = (Map)level.Root()["Data"]; Check((int)meta["DataVersion"] == 3465);
         int sx = (int)meta["SpawnX"], sy = (int)meta["SpawnY"], sz = (int)meta["SpawnZ"];
-        Check(Math.Abs(sx) < world.P.N / 2 && Math.Abs(sz) < world.P.N / 2 && sy <= 318 && sy == world.At(sx, sz).H + 1);
-        Check(world.Block(sx, sy - 1, sz) is not ("air" or "water") && world.Block(sx, sy, sz) == "air" && world.Block(sx, sy + 1, sz) == "air");
+        Check(Math.Abs(sx) < world.P.N / 2 && Math.Abs(sz) < world.P.N / 2 && sy <= 318 && sy == (world.P.Ocean != null ? Vertente.Vertical.Surface(world.At(sx, sz)) : world.At(sx, sz).H) + 1);
+        Check((world.P.Ocean != null ? world.Block(sx, sy - 1, sz) == "water" : world.Block(sx, sy - 1, sz) is not ("air" or "water")) && world.Block(sx, sy, sz) == "air" && world.Block(sx, sy + 1, sz) == "air");
         HashSet<(int, int)> coords = []; Dictionary<string, int> counts = [];
         foreach (string path in Directory.GetFiles(dir + "/region", "*.mca"))
         {
@@ -95,10 +95,3 @@ partial class Reader(Stream stream) : BinaryReader(stream)
         Check(coords.Count == world.P.N * world.P.N / 256); Console.WriteLine(coords.Count + " chunks verificados"); foreach (var kv in counts) Console.WriteLine(kv);
     }
 }
-
-
-
-
-
-
-

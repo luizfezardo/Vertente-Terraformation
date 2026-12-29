@@ -12,6 +12,10 @@ public partial class Java1201
             long dx = x - (long)w.P.SpawnX, dz = z - (long)w.P.SpawnZ, d = dx * dx + dz * dz;
             if (d >= best) continue;
             var c = w.At(x, z); int y = c.H + 1;
+            if (w.P.Ocean != null && c.Water > c.H && c.Water <= 317 && w.Block(x, c.Water, z) == "water" && w.Block(x, c.Water + 1, z) == "air" && w.Block(x, c.Water + 2, z) == "air")
+            {
+                point = (x, c.Water + 1, z); best = d; if (d == 0) return point; continue;
+            }
             if (w is IColumnWorld column && column.ColumnTop(x, z) != c.H) continue;
             if (y > 318 || y < -63 || c.Water >= y || w.Block(x, y - 1, z) is "air" or "water" or "lava" or "cactus" or "magma_block" or "dirt_path" or "mud" || w.Block(x, y, z) != "air" || w.Block(x, y + 1, z) != "air") continue;
             bool clear = true;
@@ -41,4 +45,3 @@ public partial class Java1201
         if (total != 4 * m * m) throw new InvalidDataException($"Cobertura incompleta. {total} de {4 * m * m} chunks.");
     }
 }
-

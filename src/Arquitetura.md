@@ -1,4 +1,18 @@
-# Vertente • compilação interna 0.7
+# Vertente • compilação interna 0.8
+
+## Rede de superfície
+
+Replay agrupa os traços Grade compatíveis antes de aplicar as alterações de cada coluna. Network calcula as máscaras no mesmo terreno original, combina a menor cota e a maior profundidade elegível e ordena as fontes sem usar o número do gesto. O encontro ganha largura nos cantos internos. A fila de prioridade distribui diferenças de altura na malha de quatro vizinhos, com custo zero entre colunas de lago e um quarto de bloco por passo nos canais. Uma segunda passagem limita saltos do fundo. O custo da margem avança com a inclinação escolhida e para na superfície preservada. PreviewNetwork recompõe o projeto pendente até Edição e compara as colunas com o mapa atual. A edição de relevo entre traçados permanece uma fronteira de reprodução. A complexidade de máscara cresce com o número de gestos e a área da grade.
+
+## Coluna oceânica
+
+Core.Ocean resolve estratos inclusivos em 384 posições. A ordem controla sobreposições. O editor não permite lacunas, água sem fundo ou falta de ar na superfície. Sem áreas procedurais, o oceano dispensa as etapas automáticas de relevo e drenagem. O motor aplica a coluna nas células planas e compõe edições, depósitos e tabuleiros. A saída conserva a publicação tardia de level.dat. Quando o spawn é molhado, um avanço Vanilla por jogador executa a função de embarque na primeira entrada. A função está em Minecraft/Ocean.cs.
+
+## Compilar
+
+Use .NET SDK 10 no Windows x64 e WiX 5 para MSI. Execute ./build.ps1 -Msi em uma extração limpa do código. Os testes usam uma pasta temporária. Para reproduzir a medição, use o parâmetro --water do projeto tests com uma pasta chamada rio08 e execute Vertente.exe --compare em uma pasta irmã de rio08 com um subdiretório por versão. Exemplo de saída relativa para a versão atual em comparacao08/08. Para medir a antiga, use o mesmo Compare.cs e a entrada --compare com o código 0.7.
+
+## Histórico da 0.7
 
 ## Dados e fluxo
 
@@ -59,5 +73,3 @@ Implementação original. Nenhum código, configuração, modelo, textura ou ass
 ## Verificação
 
 Execute a suíte descrita em README.md. O segundo argumento opcional é a pasta de relatórios Vanilla gerados localmente. Use Vertente.exe --study seguido de uma pasta vazia para gravar CSV e rasters. Use --smoke com uma pasta de teste contendo os projetos distribuídos para gerar capturas. Ambas as opções escrevem arquivos com nomes fixos. O leitor independente confere paletas, propriedades, biomas, seções e posições contra o mundo em memória. Esse teste detecta divergência entre geração e serialização. Ele não simula a física do jogo.
-
-

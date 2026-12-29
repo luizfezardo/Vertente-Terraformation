@@ -26,7 +26,8 @@ partial class Studio
     }
     void Generate()
     {
-        if (settings.N % 32 != 0 || settings.N < 32 || settings.N > 2048 || settings.Scale < 1 || settings.Sea is < -59 or > 295 || settings.Mode is < 0 or > 3 || settings.Difficulty is < 0 or > 3 || Math.Abs((long)settings.SpawnX) >= settings.N / 2 || Math.Abs((long)settings.SpawnZ) >= settings.N / 2) throw new ArgumentException("N deve ser múltiplo de 32 entre 32 e 2048. Confira Scale, Sea, Spawn, Mode e Difficulty.");
+        if (settings.Ocean != null) settings.SetOcean(settings.Ocean);
+        if (settings.N % 32 != 0 || settings.N < 32 || settings.N > 2048 || settings.Scale < 1 || (settings.Ocean == null && settings.Sea is < -59 or > 295) || settings.Mode is < 0 or > 3 || settings.Difficulty is < 0 or > 3 || Math.Abs((long)settings.SpawnX) >= settings.N / 2 || Math.Abs((long)settings.SpawnZ) >= settings.N / 2) throw new ArgumentException("N deve ser múltiplo de 32 entre 32 e 2048. Confira Scale, Sea, Spawn, Mode e Difficulty.");
         if (settings.N != P.N) settings.Height = null;
         if (settings.Height != null && !settings.FixedSeed) status.Text = "Base PNG importada"; settings.Roll(); Change(settings.Copy(), settings.N != P.N);
     }
@@ -140,29 +141,11 @@ static class Entry
     [STAThread]
     static void Main(string[] args)
     {
-        ApplicationConfiguration.Initialize(); if (args.Length == 2 && args[0] == "--survey") { Directory.CreateDirectory(args[1]); Survey.Run(args[1]); return; }
+        ApplicationConfiguration.Initialize(); if (args.Length == 2 && args[0] == "--compare") { Compare.Run(args[1]); return; }
+        if (args.Length == 2 && args[0] == "--survey") { Directory.CreateDirectory(args[1]); Survey.Run(args[1]); return; }
         if (args.Length == 2 && args[0] == "--study") { Study.Run(args[1]); return; }
         using Studio window = new();
         if (args.Length == 2 && args[0] == "--smoke") { try { window.Smoke(args[1]); } catch (Exception ex) { File.WriteAllText(Path.Combine(args[1], "smoke-error.txt"), ex.ToString()); Environment.ExitCode = 1; } return; }
         Application.Run(window);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

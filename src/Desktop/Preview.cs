@@ -35,12 +35,12 @@ partial class Studio
         try
         {
             var token = cancel!.Token;
-            var plan = await Task.Run(() => current.PlanWater(marks, token));
+            var plan = await Task.Run(() => current.PreviewNetwork(marks, token));
             if (plan.Protected > 0)
             {
                 if (MessageBox.Show(this, $"{plan.Protected:N0} colunas estão fora do laço ou da faixa Y. Ampliar os limites apenas neste gesto e rever a área antes de aplicar?", "Ampliar adaptação", MessageBoxButtons.YesNo) != DialogResult.Yes) return false;
                 for (int i = 0; i < marks.Length; i++) marks[i] = marks[i] with { Min = -64, Max = 319, Area = null };
-                plan = await Task.Run(() => current.PlanWater(marks, token));
+                plan = await Task.Run(() => current.PreviewNetwork(marks, token));
             }
             if (plan.Error != null) { status.Text = plan.Error; MessageBox.Show(this, plan.Error, "Hidrografia"); return false; }
             using var bitmap = await Task.Run(() => Atlas.Raster(current, (0, 0, false, false, 0), token, 0, plan));
@@ -65,5 +65,3 @@ partial class Studio
         return f.ShowDialog(this) == DialogResult.OK;
     }
 }
-
-

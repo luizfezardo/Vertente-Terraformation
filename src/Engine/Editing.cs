@@ -4,9 +4,16 @@ namespace Vertente;
 public partial class World
 {
 
+    string[]? layers;
     void Replay()
     {
-        if (P.Blank)
+        if (P.Ocean != null)
+        {
+            var (b, f, w) = Project.Resolve(P.Ocean); layers = b;
+            var islands = P.Strokes.Where(s => s.Tool == "Gerar área" && s.Area != null).ToArray();
+            Rows((x, z) => { if (islands.Any(a => Within(a.Area, x, z))) return; Map[Index(x, z)] = new Cell { Plain = true, H = f, Water = w, Top = b[f + 64], Elevation = f, Biome = "ocean", Heat = P.Heat, Wet = P.Wet, Flow = 1 }; });
+        }
+        else if (P.Blank)
         {
             var areas = P.Strokes.Where(s => s.Tool == "Gerar área" && s.Area != null).ToArray();
             int y = Clamp(P.BaseY, -60, 295);
@@ -19,6 +26,22 @@ public partial class World
         for (int i = 0; i < P.Strokes.Count;)
         {
             var s = P.Strokes[i];
+            if (Channel(s))
+            {
+                List<List<Stroke>> network = [];
+                int end = i; for (int j = i; j < P.Strokes.Count; j++) { var item = P.Strokes[j]; if (Channel(item)) end = j; else if (item.Tool is not ("Vegetação" or "Bioma" or "Material" or "Minério" or "Apagar veio" or "Estrada")) break; }
+                var other = new List<Stroke>();
+                while (i <= end)
+                {
+                    if (!Channel(P.Strokes[i])) { other.Add(P.Strokes[i++]); continue; }
+                    var first = P.Strokes[i]; int startIndex = i++;
+                    while (i < P.Strokes.Count && P.Strokes[i].Pass == first.Pass && P.Strokes[i].Tool == first.Tool && Channel(P.Strokes[i])) i++;
+                    network.Add(P.Strokes.GetRange(startIndex, i - startIndex));
+                }
+                lastNetwork = Network(network, options.CancellationToken); ApplyCorridor(s, lastNetwork);
+                for (int j = 0; j < other.Count;) { var a = other[j]; if (a.Tool == "Estrada" && a.WaterSettings?.Grade == true) { int from = j++; while (j < other.Count && other[j].Pass == a.Pass && other[j].Tool == a.Tool) j++; if (P.RoadsEnabled) ApplyCorridor(a, Corridor(other.GetRange(from, j - from), options.CancellationToken)); } else { Paint(a); j++; } }
+                continue;
+            }
             if (s.Tool == "Gerar área") { i++; continue; }
             if (s.Tool == "Estrada" && s.WaterSettings?.Grade == true)
             {
@@ -97,14 +120,15 @@ public partial class World
             if (span.Y == y + 1 && span.Material is "sand" or "gravel") return "oak_planks";
         }
         if (depth < 0) return y <= c.Water ? "water" : y <= Canopy[Index(x, z)] && Flora.TryGetValue(Key(x, y, z), out var tree) ? tree : "air";
-        if (y == -64) return "bedrock"; if (depth == 0) return BuriedRock.GetValueOrDefault(Index(x, z), c.Top);
+        if (y == -64 && (!c.Plain || layers == null)) return "bedrock"; if (depth == 0) return BuriedRock.GetValueOrDefault(Index(x, z), c.Top);
         if (c.TunnelTop is int roof && y <= roof && y > c.TunnelBottom) return "water";
         if (c.TunnelBottom == y) return c.Lining ?? "stone";
         if (c.TunnelTop + 1 == y) return "stone";
         if (!c.Plain && !Advanced && depth < 4) return c.Top == "sand" ? "sandstone" : "dirt";
         if (!c.Plain && Advanced && Density(x, y, z, c) < 0 && !Sealed(x, y, z)) return y < -48 ? "water" : "air";
         if (!c.Plain && !Advanced && P.Caves && !Sealed(x, y, z) && y > -60 && depth > 7 && Abs(Noise(x / 24d, z / 24d, 91, y / 16d)) < .115 && Abs(Noise(x / 29d, z / 29d, 92, y / 18d)) < .2) return y < -48 ? "water" : "air";
-        string rock = c.Plain ? (depth < Clamp(P.Nature.EspessuraSolo, 1, 32) ? P.BaseSoil : P.BaseRock) : Advanced ? Lithology(x, y, z, depth) : y < 0 ? "deepslate" : ((int)(y + 12 * Noise(x / 44d, z / 44d, 99) + 20) / 9 % 8) switch { 1 => "granite", 4 => "andesite", 6 => "diorite", _ => "stone" };
+        string rock = c.Plain && layers != null ? (y <= P.BaseY ? layers[y + 64] : P.BaseSoil) : c.Plain ? (depth < Clamp(P.Nature.EspessuraSolo, 1, 32) ? P.BaseSoil : P.BaseRock) : Advanced ? Lithology(x, y, z, depth) : y < 0 ? "deepslate" : ((int)(y + 12 * Noise(x / 44d, z / 44d, 99) + 20) / 9 % 8) switch { 1 => "granite", 4 => "andesite", 6 => "diorite", _ => "stone" };
+        if (c.Plain && layers != null && rock is "water" or "air" or "bedrock") return rock;
         for (var deposit = c.Deposits; deposit != null; deposit = deposit.Next)
             if (deposit.Brush is Stroke s && y >= s.Min && y <= s.Max && depth >= s.Depth && depth <= s.MaxDepth && (s.Host == "*" || s.Host == rock))
             {
@@ -114,17 +138,3 @@ public partial class World
         return rock;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

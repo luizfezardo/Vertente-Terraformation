@@ -1,8 +1,16 @@
 # Roadmap do Vertente
 
-Versão atual: [0.6](https://github.com/luizfezardo/Vertente-Terraformation/releases/tag/v0.6.0). Próxima versão pública: **sem escopo e data definidos**.
+Versão atual: [0.7](docs/versoes/0.7.md). Próxima versão pública: **sem escopo e data definidos**.
 
 [Releases publicadas](https://github.com/luizfezardo/Vertente-Terraformation/releases) · [Histórico](docs/versoes/README.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/luizfezardo/Vertente-Terraformation/issues)
+
+## Entregue na 0.7
+
+- Confluências em T e Y, chegada ao lago e margens em encostas.
+- Mundo Oceânico, editor de camadas e embarque inicial.
+- Distribuições de uso final separadas de arquivos técnicos.
+
+[Notas completas da 0.7](docs/versoes/0.7.md)
 
 ## Entregue na 0.6
 
@@ -38,4 +46,3 @@ Versão atual: [0.6](https://github.com/luizfezardo/Vertente-Terraformation/rele
 | [0.1](docs/versoes/0.1.md) | Primeira versão desktop. |
 
 Os planos futuros serão documentados quando definidos.
-

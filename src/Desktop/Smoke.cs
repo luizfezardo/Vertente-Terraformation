@@ -7,7 +7,7 @@ partial class Studio
         WindowState = FormWindowState.Normal; ClientSize = new(1280, 800); Opacity = 0; Show(); Application.DoEvents();
         var w = new World(Store.Load(Path.Combine(dir, "Serra-Demo.vertente"))).Generate();
         if (ore.Text != "iron_ore" || material.Text != "gravel") throw new InvalidOperationException("Combo"); history.Set(w.P); grid.SelectedObject = w.P; right.AutoScrollPosition = Point.Empty; atlas.W = w;
-        ShowHome(dir); Catalog(biome, Path.Combine(dir, "Catalogo.png"));
+        ShowHome(dir); OceanPanel(new Project(), Path.Combine(dir, "Oceano.png")); Catalog(biome, Path.Combine(dir, "Catalogo.png"));
         var testWorld = new World(Store.Load(Path.Combine(dir, "Veredas.vertente"))).Generate();
         var snapshot = testWorld.Flora.ToArray();
         foreach (bool three in new[] { false, true })
@@ -58,23 +58,3 @@ partial class Studio
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -14,7 +14,9 @@ public partial class Java1201 : IExporter
         var (x, y, z) = SafeSpawn(w); n.Num("SpawnX", x); n.Num("SpawnZ", z); n.Num("SpawnY", y);
         if (p.Border) { n.Real("BorderCenterX", 0); n.Real("BorderCenterZ", 0); n.Real("BorderSize", p.N); n.Real("BorderSizeLerpTarget", p.N); }
         n.Begin("DragonFight"); n.Byte("NeedsStateScanning", 1); n.Byte("DragonKilled", 0); n.Byte("PreviouslyKilled", 0); n.End(); n.Begin("GameRules"); n.Str("spawnRadius", "0"); n.End();
-        n.Begin("DataPacks"); n.List("Enabled", 1, 8); n.Text("vanilla"); n.List("Disabled", 0, 8); n.End();
+        bool boat = p.Ocean != null && w.Block(x, y - 1, z) == "water" && p.Mode != 3;
+        if (boat) LaunchBoat(path, x, y, z);
+        n.Begin("DataPacks"); n.List("Enabled", boat ? 2 : 1, 8); n.Text("vanilla"); if (boat) n.Text("file/vertente"); n.List("Disabled", 0, 8); n.End();
         n.Begin("WorldGenSettings"); n.Big("seed", p.Seed); n.Byte("generate_features", p.Void ? 0 : 1); n.Byte("bonus_chest", 0); n.Begin("dimensions");
         foreach (string dim in new[] { "overworld", "the_nether", "the_end" })
         {
@@ -109,12 +111,3 @@ public partial class Java1201 : IExporter
         catch { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); throw; }
     }
 }
-
-
-
-
-
-
-
-
-

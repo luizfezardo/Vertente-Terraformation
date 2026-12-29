@@ -60,18 +60,18 @@ partial class Studio
         var model = new Project { RegionalTerrain = true }; model.Nature.TentativasCaidosPct = 3; model.Nature.AcomodarRochedos = true; model.Roll();
         var name = new TextBox { Width = 390, Text = "Vale do Reno" };
         var side = Num(32, 2048, 256); side.Increment = 32;
-        var kind = Combo("Ilha", "Continente", "Plano", "Mundo em branco");
+        var kind = Combo("Ilha", "Continente", "Plano", "Mundo em branco", "Mundo Oceânico");
         var preset = Combo("Personalizado", "Campos temperados", "Cordilheiras alpinas", "Arquipélagos tropicais", "Continentes realistas", "Florestas densas", "Desertos", "Taiga", "Terrenos vulcânicos", "Cânions", "Planícies medievais", "Ilhas de sobrevivência");
         var seed = new TextBox { Width = 260, Text = model.Seed.ToString() };
         var fix = new CheckBox { Text = "Semente fixa", Width = 200, Checked = PropertiesFixed() };
-        kind.SelectedIndexChanged += (_, _) => { if (kind.SelectedIndex == 3) BlankPanel(model); };
+        kind.SelectedIndexChanged += (_, _) => { if (kind.SelectedIndex == 3) BlankPanel(model); if (kind.SelectedIndex == 4) { if (!OceanPanel(model)) { kind.SelectItem(1); return; } sea.Minimum = -62; sea.Maximum = 318; sea.Value = model.Sea + 1; } sea.Enabled = preset.Enabled = kind.SelectedIndex != 4; };
         void NewPage()
         {
             body.Controls.Clear(); body.Controls.AddRange([LabelOf("Nome do mundo"), name, LabelOf("Lado em blocos • múltiplo de 32", 370), side, kind, preset, motor, LabelOf("Plano da água Y • topo Y−1", 355), sea, LabelOf("Semente de 64 bits"), seed, fix]);
             Btn(body, "Criar mundo", () =>
             {
                 if (!long.TryParse(seed.Text, out long value) || side.Value % 32 != 0 || string.IsNullOrWhiteSpace(name.Text) || name.Text.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new ArgumentException("Confira nome, lado e semente.");
-                settings = model.Copy(); settings.Motor = motor.SelectedIndex == 0 ? Motor.Avançado : Motor.Legado; settings.Plano = (int)sea.Value; Preset(preset.SelectedIndex); settings.Name = name.Text.Trim(); settings.N = (int)side.Value; settings.Seed = value; settings.FixedSeed = fix.Checked; settings.PresetName = preset.Text; settings.Island = kind.SelectedIndex == 0;
+                settings = model.Copy(); settings.Motor = motor.SelectedIndex == 0 ? Motor.Avançado : Motor.Legado; settings.Plano = (int)sea.Value; if (kind.SelectedIndex != 4) { settings.Ocean = null; Preset(preset.SelectedIndex); } else settings.SetOcean(model.Ocean!); settings.Name = name.Text.Trim(); settings.N = (int)side.Value; settings.Seed = value; settings.FixedSeed = fix.Checked; settings.PresetName = kind.SelectedIndex == 4 ? "Mundo Oceânico" : preset.Text; settings.Island = kind.SelectedIndex == 0;
                 settings.Blank = kind.SelectedIndex == 3;
                 if (kind.SelectedIndex == 2) { settings.Relief = 0; settings.Land = 4; settings.Flow = 0; }
                 f.Close(); Change(settings.Copy(), true);
@@ -91,14 +91,3 @@ partial class Studio
     string[] Recent() => File.Exists(recovery + ".recent") ? File.ReadAllLines(recovery + ".recent") : [];
     void Remember(string file) { Directory.CreateDirectory(Path.GetDirectoryName(recovery)!); File.WriteAllLines(recovery + ".recent", new[] { file }.Concat(Recent()).Distinct().Take(12)); }
 }
-
-
-
-
-
-
-
-
-
-
-

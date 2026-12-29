@@ -51,7 +51,7 @@ partial class Studio
     }
     void GenerateArea()
     {
-        if (!P.Blank || atlas.Selection.Count < 3) { MessageBox.Show("Crie um Mundo em branco e delimite a região com o Laço."); return; }
+        if ((!P.Blank && P.Ocean == null) || atlas.Selection.Count < 3) { MessageBox.Show("Crie um Mundo em branco ou Oceânico e delimite a região com o Laço."); return; }
         var p = P.Copy(); p.Strokes.Add(new("Gerar área", 0, 0, 1, 0, "stone", -64, 319, Area: atlas.Selection.SelectMany(pt => new[] { pt.X, pt.Y }).ToArray())); Change(p);
     }
 }

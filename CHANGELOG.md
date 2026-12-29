@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 - 29/12/2026
+
+Compilação interna 0.8.0. Windows x64 · Minecraft Java 1.20.1.
+
+- Rios e lagos compartilham o cálculo das confluências. A margem acompanha o relevo até reencontrar o terreno original.
+- Mundo Oceânico com edição de estratos e barco na primeira entrada sobre água.
+- ZIP e MSI com o executável, README e licenças. Documentação e testes em arquivos separados.
+
+[Validação, imagens e downloads](docs/versoes/0.7.md)
+
 ## 0.6.0 - 29/12/2026
 
 Compilação interna 0.7.0. Windows x64 · Minecraft Java 1.20.1.
@@ -244,6 +254,3 @@ O problema dos riscos diagonais foi reproduzido em terreno continental, preset P
 ![Vertente 0.1: primeira visualização desktop](docs/imagens/v01-editor-3d.png)
 
 [Relatório da versão 0.1](src/Historico-0.1.md)
-
-
-

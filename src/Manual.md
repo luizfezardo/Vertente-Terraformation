@@ -1,8 +1,22 @@
-# Vertente Studio • compilação 0.7
+# Vertente Studio • compilação 0.8
 
-## Primeiro uso da 0.7
+## Mundo Oceânico
 
-- Abra Cruzamento.vertente para explorar uma ponte de pedra sobre o rio em X 0, Z 12. No corte vertical, procure água em Y 62 e pavimento em Y 63. O caminho percorre o eixo Z. Árvores foram pintadas com o modo Misto.
+1. Em Novo mundo, abra o seletor de tipo e escolha Mundo Oceânico. A coluna inicia com plano Y 63, água de Y 21 a 62 e fundo em Y 20. São 42 blocos de água. O plano é o limite superior do bloco de água mais alto.
+2. Defina plano e fundo ou ajuste a profundidade para deslocar o fundo. Clique em Recriar coluna para substituir a lista. Para preservar ajustes finos, trabalhe nas linhas depois de recriar a coluna.
+3. Selecione o material e digite os limites inclusivos ou a espessura. Use Adicionar para sobrepor um intervalo ou Alterar linha para atualizar o selecionado. Subir e Descer ajustam a prioridade. A última linha tem precedência. Remover revela a camada inferior, se existir.
+4. Cubra Y −64 até 319, incluindo o ar. O fundo sob a lâmina superficial deve ser sólido e deve haver pelo menos dois espaços de ar acima da água. A barra lateral resume a composição por cores. A tabela informa intervalos exatos. Aplique as camadas e crie o mundo. Para revisar, abra Mundo → Camadas oceânicas e depois Aplicar e gerar.
+5. Use o corte horizontal ou vertical para ver o fundo. Elevar e Nivelar permitem criar terra manualmente. Para árvores use piso seco e apropriado. O pincel Rio em água oceânica escava o fundo. Para gerar relevo apenas onde desejar, delimite uma área com o Laço e clique em Gerar área do laço. Fora dessa seleção a base permanece oceânica.
+6. Exporte a pasta completa. Um pacote de dados Vanilla cria um barco e embarca o jogador na primeira entrada sobre água, exceto no modo espectador. Mantenha datapacks dentro do mundo. O barco pode ser abandonado normalmente. Entradas posteriores e mortes não concedem outro barco.
+
+## Confluências
+
+Faça os traços de superfície tocarem ou se cruzarem. Termine o tributário dentro do rio principal ou do lago. Desníveis entre cotas são distribuídos pelos canais conectados. O plano global continua sendo o máximo em terra e o piso mais baixo limita a água local. A profundidade máxima depende da largura, da inclinação e da espessura disponível até o limite inferior.
+
+Compare a marca azul do canal e a transição laranja antes de aplicar. Se o laço ou Y cortar a intervenção, amplie só esse gesto ou volte. Aceitar pode recalcular o trecho já desenhado. Use Desfazer para remover o último gesto. Edite o relevo antes de desenhar a rede para aproveitar o cálculo conjunto. Uma terraformação intermediária cria uma nova base de edição. Traços subterrâneos ou de formatos antigos usam cálculos próprios.
+
+## Primeiro uso
+
 - Em Novo mundo escolha Mundo em branco. Guarde o piso, bioma e blocos da base. Defina lado, seed e cota no formulário principal. Em Mundo, alterne Configurações avançadas para ver todos os parâmetros. O mesmo projeto mantém os valores nas duas vistas.
 - No mundo em branco, feche um polígono com Laço e clique em Gerar área do laço. O editor usa a seed e parâmetros atuais dentro da seleção, preserva o piso fora dela e reaplica os gestos manuais. As áreas podem se somar. Uma diferença grande de altura pode produzir uma borda abrupta. Use Suavizar ou ajuste a base.
 - Em Bioma, abra Catálogo de biomas, pesquise uma categoria, nome ou ID e clique no cartão para escolher o pincel. As ilustrações são esquemáticas.
@@ -17,7 +31,6 @@
 - Em Mundo → Geologia e mundo vivo, use AcimaDoMar para indicar quantos blocos acima do mar iniciam a redução automática. AtenuacaoAltitude regula a redução de 0 a 100. PenalidadeDeclive reforça a seleção em encostas. ProfundidadeLagoAlto limita a lâmina em bacias altas. Use Gerar com semente fixa para comparar e preserve o original em outro arquivo.
 - Nas formações, TentativasCaidosPct define a porcentagem de locais elegíveis para o segundo sorteio CaidosPorMil. DistanciaCaidos controla a separação das origens e MaxCaidos64 o limite por área de 64 × 64. Zere CaidosPorMil para desligar a decoração. Para exemplares pintados edite Caídas na espécie.
 - Para rios e lagos de superfície desenhe em 2D e solte o botão. A janela mostra em azul as células molhadas e em laranja a faixa total de adaptação. Confira os máximos de corte e aterro. Voltar descarta o traçado, Aplicar registra a edição. Em terrenos altos com plano baixo a intervenção pode alcançar centenas de blocos. Aproxime o plano da altitude local para limitar o alcance. Se a máscara ou a faixa Y cortar a intervenção, aceite a ampliação para esta operação ou volte e ajuste a seleção. A água subterrânea segue o modo protegido anterior.
-- Os projetos TaludeRio e TaludeLago do portátil mostram a transição entre patamares Y 78 e Y 120. O plano da água é 63 e o fundo central fica em 57. Use o corte vertical em Z zero. Os traços antigos de água preservam o algoritmo anterior. Repinte para usar a adaptação nova.
 - SpawnX e SpawnZ indicam a posição desejada. Reserve chão seco 3 × 3 com dois blocos de ar no centro. A exportação busca outra posição se necessário. Se a busca falhar, ajuste o terreno. O destino só é efetivado após a conferência da cobertura regional.
 
 ## Projetos e motores
@@ -28,10 +41,8 @@ Em Geologia ou Mundo → Geologia e mundo vivo escolha um perfil, edite os campo
 
 Nas paletas, use identificadores separados por vírgula e pesos inteiros de 1 a 1000, como stone:3,andesite:1. Remova o texto de um item para excluí-lo. A escala controla o tamanho das manchas e faixas. Grãos sorteia por bloco. Voltar ao bloco único desativa a paleta. Os pesos aplicados ao ruído são intervalos de seleção e não garantem percentuais de área. Veios geológicos são de rocha. Depósitos minerais exigem pintura.
 
-Abra Veredas para ver o motor Avançado ou Varzea para ver leito, margem, estrada, plantas e minério. No segundo exemplo confira a água subterrânea no corte em Z 30, perto de X −25 e Y 26. Os exemplos de floresta e geologia também estão exportados no portátil. Para testar em um perfil separado do Java 1.20.1, copie a pasta do mundo que contém level.dat para saves, usando um destino livre.
 
 
-Extraia a distribuição portátil e abra Vertente.exe. Em Meus projetos selecione Arboreto.vertente. O projeto contém um bosque de cinco espécies, uma estrada e um lago. O ZIP oferece também o mundo exportado na pasta Arboreto. O MSI atualiza a instalação anterior e inclui o projeto editável. Salve seus projetos pessoais fora da pasta do aplicativo.
 
 ## Pintar uma floresta
 
@@ -54,7 +65,7 @@ A coluna direita edita o integrante selecionado na lista Mistura do pincel. Conf
 
 ## Limites e compatibilidade
 
-O modo Vanilla usa modelos próprios de oito famílias com blocos Vanilla. Não reproduz os geradores internos do jogo. As raízes são superficiais. Um exemplar acima de Y 319 ou fora do projeto é descartado. O laço, o piso, a hidrografia, estradas e ocupação podem podar ou excluir exemplares. Modelos grandes e densos exigem mais memória. Projetos antigos são legíveis, mas a vegetação é recalculada pelo novo motor. Use Arboreto para comparar as espécies.
+O modo Vanilla usa modelos próprios de oito famílias com blocos Vanilla. Não reproduz os geradores internos do jogo. As raízes são superficiais. Um exemplar acima de Y 319 ou fora do projeto é descartado. O laço, o piso, a hidrografia, estradas e ocupação podem podar ou excluir exemplares. Modelos grandes e densos exigem mais memória. Projetos antigos são legíveis, mas a vegetação é recalculada pelo novo motor.
 ## Trabalhar com água
 
 - Rio • Arraste o percurso com o botão esquerdo. Meia largura é o raio do canal em blocos. Margem define a faixa externa adicional. O plano da água é fixo por traço. Para terrenos elevados, escolha uma cota próxima ao piso.
@@ -78,7 +89,7 @@ Abra Mundo e ajuste RegionalTerrain. Para comparar perfis, mantenha FixedSeed at
 | GroveScale | Escala dos agrupamentos florestais de 4 a 512 |
 Escolha Novo mundo, nome, lado, tipo, predefinição e semente. Criar mundo usa o número exibido. Gerar sorteia outro número, exceto com Semente fixa. Para mudar depois use Mundo e FixedSeed. Para reproduzir um projeto da versão anterior, ative FixedSeed antes de gerar. Abrir, desfazer, pintar e exportar mantêm a semente. Um PNG ou mundo plano fixa o relevo por definição.
 
-Meus projetos mostra arquivos recentes e exemplos. Salve uma cópia em Documentos antes de modificar um projeto antigo. Configurações guarda a preferência de semente fixa. As alterações em Mundo devem ser aplicadas com Gerar antes de trocar de ferramenta ou salvar. Para exportar, escolha pasta ou ZIP e um destino novo.
+Meus projetos mostra arquivos recentes disponíveis. Salve uma cópia em Documentos antes de modificar um projeto antigo. Configurações guarda a preferência de semente fixa. As alterações em Mundo devem ser aplicadas com Gerar antes de trocar de ferramenta ou salvar. Para exportar, escolha pasta ou ZIP e um destino novo.
 
 | Ferramenta | Efeito |
 |---|---|
@@ -91,13 +102,13 @@ Meus projetos mostra arquivos recentes e exemplos. Salve uma cópia em Documento
 | Estrada | Define pavimento, nivela o caminho e exclui árvores |
 | Laço | Limita as próximas marcas até Limpar laço |
 
-As camadas ativas alteram a exportação. A cor da máscara indica intensidade do último minério. Para ver blocos use Corte horizontal. O exemplo Test02-Camadas ilustra árvores personalizadas, piso de tijolos de lama, madeira e diamantes. O ZIP inclui os mundos exportados. No MSI, abra Nascentes.vertente ou Serra-Demo.vertente em Meus projetos.
+As camadas ativas alteram a exportação. A cor da máscara indica intensidade do último minério. Para ver blocos use Corte horizontal.
 ## Primeiro mapa
 
-1. Abra Serra-Demo.vertente ou comece com Novo. O mapa é centrado em X/Z zero, com norte em cima. Use a roda para zoom, arraste com o botão direito para mover e clique em Ajustar para recentralizar.
+1. Comece com Novo mundo. O mapa é centrado em X/Z zero, com norte em cima. Use a roda para zoom, arraste com o botão direito para mover e clique em Ajustar para recentralizar.
 2. Role a coluna direita até Mundo. Escolha um preset e ajuste as propriedades. Clique em Gerar antes de salvar, pintar ou exportar. Essas ações usam o último mundo gerado. As marcas são reaplicadas na ordem de criação.
 3. Em 2D, arraste com o botão esquerdo. Elevar e Baixar usam aproximadamente força ÷ 10 por marca. Nivelar usa a força como altitude alvo. Lago escava e enche de água. Laço restringe as próximas marcas ao contorno. Use Limpar laço para voltar ao mapa inteiro.
-4. Para reproduzir o depósito do exemplo, use Minério com iron_ore, raio 25, força 58, Y de −25 a 36, profundidade mínima 6, escala 5 e rocha * (qualquer). Clique em X 18, Z 32. A cor marrom indica a área permitida. Use Corte horizontal em Y 10 para examinar os blocos do veio em laranja. Apagar veio apaga a máscara. Passadas se acumulam por tipo. Não há minério automático.
+4. Para testar um depósito, use Minério com iron_ore, raio 25, força 58, Y de −25 a 36, profundidade mínima 6, escala 5 e rocha * (qualquer). Clique em X 18, Z 32. A cor marrom indica a área permitida. Use Corte horizontal em Y 10 para examinar os blocos do veio em laranja. Apagar veio apaga a máscara. Passadas se acumulam por tipo. Não há minério automático.
 5. Para uma estrada use cobblestone em Material / estrada, raio 3 e Y de −64 a 319. Arraste sobre uma floresta. O traçado inibe árvores próximas e nivela o piso. Evite declives extremos. Para materiais ou biomas, escolha a ferramenta e o respectivo seletor.
 6. Use 2D / 3D para inspecionar a superfície, Girar para mudar a orientação e volte a 2D para pintar. Ctrl+Z e Ctrl+Y navegam pelo histórico em memória. Ctrl+S salva o projeto. Há recuperação periódica a cada 30 segundos após alterações em %LOCALAPPDATA%\Vertente\Auto.vertente. A substituição de um projeto gera .bak.
 7. Em Exportar, indique um nome novo na pasta desejada. Selecione pasta ou ZIP. Esc cancela o processamento em andamento antes da compactação final. Para Java 1.20.1, a pasta que contém level.dat deve ficar diretamente em %APPDATA%\.minecraft\saves. Extraia ZIPs antes de jogar. No servidor Vanilla parado, use o nome da pasta em level-name e ajuste server.properties. Trabalhe em uma cópia. A abertura no cliente e no servidor ainda precisa ser verificada.
@@ -109,10 +120,3 @@ As camadas ativas alteram a exportação. A cor da máscara indica intensidade d
 - Heat, Wet e Trees controlam calor, umidade e densidade de árvores. Use 0 a 100. Flow é a área mínima de contribuição para abrir canais. Valores maiores reduzem a quantidade de rios. Zero desativa os canais. Erosion suaviza o relevo e Caves escava túneis.
 - Mode usa 0 sobrevivência, 1 criativo, 2 aventura ou 3 espectador. Difficulty usa 0 pacífico a 3 difícil. SpawnX e SpawnZ devem ficar dentro do mapa. O programa procura um local seco próximo. Evite mapas totalmente alagados.
 - Border ativa a borda. Void controla a expansão do mundo principal. True usa plano vazio fora da área e desativa estruturas na geração. False permite terreno Vanilla e minérios além dos limites, com possíveis descontinuidades. A borda sozinha não impede a criação de chunks externos.
-- O arquivo de exemplo foi exportado em criativo com comandos, borda e exterior vazio. O cliente deverá recalcular a iluminação. Um save novo não inclui session.lock, criado pelo jogo ao abrir.
-
-
-
-
-
-

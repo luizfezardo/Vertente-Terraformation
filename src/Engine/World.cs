@@ -30,7 +30,7 @@ public partial class World : IColumnWorld
         {
             if (done.Contains(id)) return; if (!active.Add(id)) throw new InvalidOperationException("Ciclo no grafo");
             var stage = Stages.Single(s => s.Id == id); foreach (var dep in stage.Requires) Visit(dep);
-            options.CancellationToken.ThrowIfCancellationRequested(); report?.Invoke(id); stage.Run(this); done.Add(id);
+            options.CancellationToken.ThrowIfCancellationRequested(); report?.Invoke(id); if (P.Ocean == null || P.Strokes.Any(s => s.Tool == "Gerar área") || id is "Edição" or "Flora" or "Cobertura" or "Geologia") stage.Run(this); done.Add(id);
         }
         Visit(until); return this;
     }
@@ -127,11 +127,3 @@ public partial class World : IColumnWorld
         c.Trees = c.Biome switch { "forest" or "jungle" or "taiga" or "birch_forest" or "snowy_taiga" => P.Trees, _ => P.Trees / 6 }; if (P.RegionalTerrain) c.Trees = Grove(x, z, c);
     }
 }
-
-
-
-
-
-
-
-

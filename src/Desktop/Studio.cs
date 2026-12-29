@@ -70,7 +70,8 @@ partial class Studio : Form
         var preset = Combo("Personalizado", "Campos temperados", "Cordilheiras alpinas", "Arquipélagos tropicais", "Continentes realistas", "Florestas densas", "Desertos", "Taiga", "Terrenos vulcânicos", "Cânions", "Planícies medievais", "Ilhas de sobrevivência"); right.Controls.Add(preset);
         preset.SelectedIndexChanged += (_, _) => { Preset(preset.SelectedIndex); settings.PresetName = preset.Text; };
         Btn(right, "Sortear semente", () => { settings.Seed = Random.Shared.NextInt64(); grid.Refresh(); }, 225);
-        Btn(right, "Geologia e mundo vivo", () => NaturePanel(settings), 225); Btn(right, "Solo do mundo em branco", () => BlankPanel(settings), 225);
+        Btn(right, "Geologia e mundo vivo", () => NaturePanel(settings), 225); Btn(right, "Camadas oceânicas", () => { if (settings.Ocean == null) { MessageBox.Show("Selecione Mundo Oceânico em Novo mundo."); return; } if (OceanPanel(settings)) grid.Refresh(); }, 225);
+        Btn(right, "Solo do mundo em branco", () => BlankPanel(settings), 225);
         var basic = new CheckBox { Text = "Configurações avançadas", AutoSize = true }; right.Controls.Add(basic);
         basic.CheckedChanged += (_, _) => { grid.BrowsableAttributes = basic.Checked ? new System.ComponentModel.AttributeCollection(System.ComponentModel.BrowsableAttribute.Yes) : new System.ComponentModel.AttributeCollection(new System.ComponentModel.CategoryAttribute("Básicas")); grid.Refresh(); };
         basic.Checked = true; basic.Checked = false;
@@ -88,20 +89,3 @@ partial class Studio : Form
         FormClosing += (_, e) => { if (cancel != null) { cancel.Cancel(); e.Cancel = true; } else if (dirty) { var answer = MessageBox.Show("Salvar o projeto antes de sair?", "Vertente", MessageBoxButtons.YesNoCancel); if (answer == DialogResult.Yes) Save(); e.Cancel = answer == DialogResult.Cancel || answer == DialogResult.Yes && dirty; } };
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

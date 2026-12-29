@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.8.0 • Windows x64
+
+- Cálculo conjunto de rios e lagos manuais, transição de cotas e leitos, margens limitadas pelo terreno original e prévia da alteração combinada.
+- Mundo Oceânico com coluna editável de Y −64 a 319, sobreposições, seleção de blocos e embarque inicial por pacote de dados Vanilla.
+- Distribuição reduzida a Vertente.exe, README.md e Licencas. Código, documentação técnica, evidências e comparações permanecem separados.
+- Testes de regressão em Anvil e no cliente Java 1.20.1. Consulte STATUS.md para o escopo.
+
 ## 0.7.0 • Windows x64
 
 - Publicação do level.dat após a validação das regiões, verificação de spawn e metadados DragonFight.
@@ -52,7 +59,3 @@ Menu inicial, painéis contextuais, sementes fixas ou aleatórias, concentraçã
 ## 0.1 • Primeira distribuição
 
 Editor, motor de geração, armazenamento e exportação NBT e Anvil. Consulte Historico-0.1.md.
-
-
-
-

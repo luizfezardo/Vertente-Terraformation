@@ -89,6 +89,7 @@ public partial class World
                 if (c.Water > c.H) { Bridges[i] = (Max(c.Water + (surface is "sand" or "gravel" ? 2 : 1), h), surface); continue; }
                 c.H = h; c.Top = surface; c.BeforeWater = null; continue;
             }
+            if (plan.Owner != null) { s = plan.Sources![plan.Owner[i]]; cfg = s.WaterSettings!; }
             if (core && c.Road)
             {
                 var mat = Bridges.TryGetValue(i, out var deck) ? deck.Material : c.Top;
@@ -103,5 +104,3 @@ public partial class World
         }
     }
 }
-
-

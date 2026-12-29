@@ -4,12 +4,12 @@
 </picture>
 
 <p align="center">
-  <strong>Versão 0.6</strong> &nbsp; · &nbsp; Windows x64 &nbsp; · &nbsp; Minecraft Java 1.20.1
+  <strong>Versão 0.7</strong> &nbsp; · &nbsp; Windows x64 &nbsp; · &nbsp; Minecraft Java 1.20.1
 </p>
 
 <p align="center">
-  <a href="https://github.com/luizfezardo/Vertente-Terraformation/raw/refs/heads/main/downloads/Vertente-0.6-x64.msi"><img src="docs/visual/instalador.svg" width="230" alt="Baixar instalador MSI"></a>&nbsp;
-  <a href="https://github.com/luizfezardo/Vertente-Terraformation/raw/refs/heads/main/downloads/Vertente-0.6-win-x64.zip"><img src="docs/visual/portatil.svg" width="230" alt="Baixar versão portátil ZIP"></a>
+  <a href="https://github.com/luizfezardo/Vertente-Terraformation/raw/refs/heads/main/downloads/Vertente-0.7-x64.msi"><img src="docs/visual/instalador.svg" width="230" alt="Baixar instalador MSI"></a>&nbsp;
+  <a href="https://github.com/luizfezardo/Vertente-Terraformation/raw/refs/heads/main/downloads/Vertente-0.7-win-x64.zip"><img src="docs/visual/portatil.svg" width="230" alt="Baixar versão portátil ZIP"></a>
 </p>
 
 <p align="center">
@@ -20,12 +20,20 @@
   <a href="ROADMAP.md">Roadmap</a>
 </p>
 
+<p align="center">
+  <a href="docs/imagens/v07-shaders-bosque.png"><img src="docs/imagens/v07-shaders-bosque.png" width="49.5%" alt="Bosque de bétulas à beira da água"></a>
+  <a href="docs/imagens/v07-shaders-lago.png"><img src="docs/imagens/v07-shaders-lago.png" width="49.5%" alt="Vista aérea do lago cercado por floresta na neblina"></a>
+</p>
+
+<p align="center"><em>Paisagens do Vertente no Minecraft Java com shaders. Clique nas imagens para ampliar.</em></p>
+
 ## Recursos
 
 Com o **Vertente**, você pode partir de uma seed ou começar com um mapa em branco. Desenhe o curso de um rio, ajuste as margens e escolha a vegetação. Alterne entre 2D e 3D para conferir o relevo antes de exportar o mundo em NBT/Anvil.
 
 ![Projeto Veredas no editor 2D e na visualização 3D](docs/visual/veredas.svg)
 
+- **Mundo Oceânico** — Comece em mar aberto, defina a profundidade e organize as camadas do fundo. Na primeira entrada, o jogador embarca em um barco Vanilla.
 - **Terreno** — Gere o mapa inteiro ou apenas uma seleção com os motores Legado e Avançado. Ajuste o relevo, os lagos, as estradas e os materiais com a terraformação adaptativa.
 - **Biomas e vegetação** — Pesquise biomas no catálogo, combine espécies nos modos Vanilla, Procedural e Misto e distribua vegetação rasteira, pedras e troncos caídos.
 - **Subsolo** — Faça cortes no terreno para ver as camadas geológicas e pinte as jazidas onde quiser.
@@ -82,6 +90,8 @@ Cada coluna começa com uma unidade de fluxo. O algoritmo percorre a ordem de vi
 
 O gerador compara o fluxo acumulado com um limite que leva em conta altitude, declive e relevo ao redor. Nos trechos aprovados, o raio inicial do canal cresce com a **raiz quadrada do fluxo**. Quadruplicar o fluxo dobra o raio calculado antes dos arredondamentos e limites de altitude.
 
+Nos rios desenhados à mão, o [cálculo das confluências](src/Engine/Network.cs) reúne os traços que se encontram. O editor ajusta o nível da água e o leito antes de escavar as margens. Para que dois rios usem a mesma base, faça a escultura do terreno antes de desenhar os canais.
+
 ### 3. Clima, biomas e solo
 
 O gerador combina altitude, temperatura, umidade e drenagem. No motor Avançado, a parcela de altitude do cálculo final de temperatura é `−0,42 × (H − Sea)`. Uma coluna 50 blocos acima do mar recebe um desconto de **21 pontos** nessa parcela.
@@ -108,6 +118,12 @@ Só depois de concluir e conferir as regiões o exportador renomeia `level.pendi
 
 ## Atualizações
 
+### [0.7 · Confluências e Mundo Oceânico](docs/versoes/0.7.md)
+
+**29 de dezembro de 2026** · Rios e lagos agora compartilham o cálculo do leito onde se encontram. Na serra de teste, o maior degrau caiu de 31 blocos para um. Inverter a ordem dos rios produziu o mesmo resultado nos quatro mapas comparados.
+
+O [editor de camadas](docs/imagens/v07-editor.png) cobre de Y −64 a 319. O instalador e o portátil incluem apenas o programa, o README e as licenças.
+
 ### [0.6 · Exportação e criação de mundos](docs/versoes/0.6.md)
 
 **29 de dezembro de 2026** · A exportação passou a verificar as regiões antes de liberar o mundo e a procurar um ponto de entrada seco com espaço livre. O editor ganhou geração em áreas selecionadas de um mundo em branco, catálogo de 19 biomas e novos controles de vegetação.
@@ -132,15 +148,17 @@ Ao abrir um projeto antigo, salve uma cópia antes de regenerar o terreno. Mundo
 
 ## Download
 
-Versão 0.6:
+**Versão 0.7**
 
-- [Instalador (.msi)](downloads/Vertente-0.6-x64.msi)
-- [Portátil (.zip)](downloads/Vertente-0.6-win-x64.zip)
-- [Código-fonte](downloads/Vertente-0.6-Fonte.zip)
-- [Arquivos dos testes de geração](downloads/Vertente-0.6-comparacoes.zip)
+- [Instalador (.msi)](downloads/Vertente-0.7-x64.msi)
+- [Portátil (.zip)](downloads/Vertente-0.7-win-x64.zip)
+- [Código-fonte](downloads/Vertente-0.7-Fonte.zip)
+- [Documentação técnica](downloads/Vertente-0.7-documentacao.zip)
+- [Comparações de terreno](downloads/Vertente-0.7-comparacoes.zip)
+- [Capturas e resultados dos testes](downloads/Vertente-0.7-evidencias.zip)
 - [SHA-256](downloads/SHA256SUMS.txt)
 
-A versão pública 0.6 corresponde à compilação interna 0.7.0. Os binários mantêm a identificação original.
+A versão pública 0.7 corresponde à compilação interna 0.8.0. Os binários mantêm a identificação original.
 
 [Releases](https://github.com/luizfezardo/Vertente-Terraformation/releases) · [Histórico de versões e downloads antigos](docs/versoes/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
@@ -157,7 +175,7 @@ cd src
 
 - [Manual](src/Manual.md)
 - [Arquitetura](src/Arquitetura.md)
-- [Instruções de desenvolvimento](src/README.md)
+- [Instruções de desenvolvimento](src/Arquitetura.md#compilar)
 - [Status e limitações](src/STATUS.md)
 - [Testes](src/TESTES.txt)
 - [Referências ao Terra](src/Terra.md)
@@ -165,11 +183,8 @@ cd src
 
 ## Estado atual
 
-O exportador agora publica `level.dat` somente após concluir as regiões. Foram conferidos 40.472 chunks em seis tamanhos. Quatro mundos foram abertos no Minecraft Java 1.20.1 (512, 1024, 1056 e 2048) com spawn seguro. A verificação de todos os chunks foi estrutural, não por exploração manual.
-
-A física da água em traçados complexos, o exemplo Cruzamento em jogo, a alteração final de metadados DragonFight e a instalação real do MSI ainda precisam ser testados.
+Na 0.7, os encontros em T e Y, a serra, a desembocadura em lago e o oceano foram abertos no cliente Java 1.20.1. A verificação dos 16.384 chunks de 2048 × 2048 foi feita por leitura dos arquivos. Consulte as [notas da versão](docs/versoes/0.7.md) para ver os resultados e limites dos testes.
 
 O motor Avançado usa densidade 3D para cavernas sob uma superfície editável. A importação de pacotes Terra e de árvores .schem/.nbt não está implementada.
 
 Não há licença de reutilização definida para o código próprio do Vertente.
-

@@ -1,4 +1,5 @@
 using Vertente;
+if (args[0] == "--water") { Water08.Run(args[1]); return; }
 if (args[0] == "--vale")
 {
     var p = new Project { N = 1056, Seed = 6394415773392934339, Motor = Motor.Avançado, RegionalTerrain = true, Island = false, Scale = 190, Relief = 58, Land = 3, Heat = 55, Wet = 50, Trees = 44, FixedSeed = true };
@@ -36,14 +37,3 @@ Regression.Run(path + "-Camadas"); Demo.Run(path + "-Demo"); class Flat : IWorld
     public Cell At(int x, int z) => new() { H = 64, Biome = "plains" };
     public string Block(int x, int y, int z) => y <= 64 ? "stone" : "air";
 }
-
-
-
-
-
-
-
-
-
-
-

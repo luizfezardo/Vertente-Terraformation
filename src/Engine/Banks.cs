@@ -3,7 +3,7 @@ namespace Vertente;
 
 public sealed class WaterPlan(int length, int level)
 {
-    public bool Adaptive;
+    public bool Adaptive; public Stroke[]? Sources; public int[]? Owner;
     public int Level => level;
     public short[] Surface { get; } = new short[length];
     public int MinLevel = 320, MaxLevel = -65;
@@ -49,7 +49,7 @@ public partial class World
     // Distance to the complete stroke, never to the most recently carved bed.
     public WaterPlan PlanWater(IReadOnlyList<Stroke> marks, CancellationToken ct)
     {
-        var s = marks[0]; var cfg = s.WaterSettings!; if (cfg.Grade) return Corridor(marks, ct);
+        var s = marks[0]; var cfg = s.WaterSettings!; if (Channel(s)) return Network([marks.ToList()], ct); if (cfg.Grade) return Corridor(marks, ct);
         int top = cfg.Global ? P.Sea : cfg.Level ?? P.Sea;
         int lo = Max(Vertical.MinGround, s.Min), hi = Min(Vertical.MaxGround, s.Max);
         var plan = new WaterPlan(Map.Length, top);
@@ -132,8 +132,3 @@ public partial class World
         }
     }
 }
-
-
-
-
-
