@@ -31,6 +31,80 @@
   <a href="docs/imagens/v07-shaders-lago.png"><img src="docs/imagens/v07-shaders-lago.webp" width="49%" alt="Vista aérea do lago cercado por floresta na neblina"></a>
 </p>
 
+<details>
+<summary><strong>Mundos no Minecraft</strong> · 7 imagens</summary>
+
+<p align="center">
+  <a href="docs/imagens/v07-serra.png"><img src="docs/imagens/v07-serra.png" width="100%" alt="Encontro de rios em T junto à montanha"></a>
+  <br>
+  <a href="docs/imagens/v07-t.png"><img src="docs/imagens/v07-t.png" width="49%" alt="Encontro de rios em T"></a>
+  <a href="docs/imagens/v07-y.png"><img src="docs/imagens/v07-y.png" width="49%" alt="Encontro de rios em Y"></a>
+  <br>
+  <a href="docs/imagens/v07-lago.png"><img src="docs/imagens/v07-lago.png" width="49%" alt="Desembocadura no lago"></a>
+  <a href="docs/imagens/v07-oceano.png"><img src="docs/imagens/v07-oceano.png" width="49%" alt="Embarque no Mundo Oceânico"></a>
+  <br>
+  <a href="docs/imagens/v06-cliente-1056.png"><img src="docs/imagens/v06-cliente-1056.png" width="49%" alt="Mundo de 1.056 blocos"></a>
+  <a href="docs/imagens/v06-cliente-2048.png"><img src="docs/imagens/v06-cliente-2048.png" width="49%" alt="Mundo de 2.048 blocos"></a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Editor, biomas e vegetação</strong> · 8 imagens</summary>
+
+<p align="center">
+  <a href="docs/imagens/v06-veredas-2d.png"><img src="docs/imagens/v06-veredas-2d.png" width="49%" alt="Veredas em 2D"></a>
+  <a href="docs/imagens/v06-veredas-3d.png"><img src="docs/imagens/v06-veredas-3d.png" width="49%" alt="Veredas em 3D"></a>
+  <br>
+  <a href="docs/imagens/v07-editor.png"><img src="docs/imagens/v07-editor.png" width="55%" alt="Editor de camadas do Mundo Oceânico"></a>
+  <a href="docs/imagens/v06-catalogo.png"><img src="docs/imagens/v06-catalogo.png" width="42%" alt="Catálogo de biomas"></a>
+  <br>
+  <a href="docs/imagens/v04-editor-especies.png"><img src="docs/imagens/v04-editor-especies.png" width="48%" alt="Editor de espécies"></a>
+  <a href="docs/imagens/v06-misto.png"><img src="docs/imagens/v06-misto.png" width="48%" alt="Mistura de espécies"></a>
+  <br>
+  <a href="docs/imagens/v04-galeria-carvalho.png"><img src="docs/imagens/v04-galeria-carvalho.png" width="49%" alt="Variações de carvalho"></a>
+  <a href="docs/imagens/v04-galeria-pinheiro.png"><img src="docs/imagens/v04-galeria-pinheiro.png" width="49%" alt="Variações de pinheiro"></a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Relevo, rios e drenagem</strong> · 8 imagens</summary>
+
+<p align="center">
+  <a href="docs/imagens/v04-drenagem-antes.png"><img src="docs/imagens/v04-drenagem-antes.png" width="32%" alt="Drenagem antes da correção"></a>
+  <a href="docs/imagens/v04-drenagem-depois-legado.png"><img src="docs/imagens/v04-drenagem-depois-legado.png" width="32%" alt="Drenagem corrigida no motor Legado"></a>
+  <a href="docs/imagens/v04-drenagem-avancado.png"><img src="docs/imagens/v04-drenagem-avancado.png" width="32%" alt="Drenagem no motor Avançado com a mesma seed"></a>
+  <br>
+  <a href="docs/imagens/v05-relevo-antes.png"><img src="docs/imagens/v05-relevo-antes.png" width="32%" alt="Relevo antes da versão 0.5"></a>
+  <a href="docs/imagens/v05-relevo-depois.png"><img src="docs/imagens/v05-relevo-depois.png" width="32%" alt="Relevo da versão 0.5"></a>
+  <a href="docs/imagens/v06-relevo-depois.png"><img src="docs/imagens/v06-relevo-depois.png" width="32%" alt="Relevo da versão 0.6"></a>
+  <br>
+  <a href="docs/imagens/v05-rio-antes.png"><img src="docs/imagens/v05-rio-antes.png" width="49%" alt="Rio em degrau antes do ajuste"></a>
+  <a href="docs/imagens/v05-rio-depois.png"><img src="docs/imagens/v05-rio-depois.png" width="49%" alt="Rio após o ajuste"></a>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Evolução do editor · 0.1 a 0.5</strong> · 8 imagens</summary>
+
+<p align="center">
+  <a href="docs/imagens/v01-editor-3d.png"><img src="docs/imagens/v01-editor-3d.png" width="61%" alt="0.1 · Primeira prévia do editor"></a>
+  <a href="docs/imagens/v04-menu-inicial.png"><img src="docs/imagens/v04-menu-inicial.png" width="36%" alt="0.4 · Menu inicial"></a>
+  <br>
+  <a href="docs/imagens/v02-editor-2d.png"><img src="docs/imagens/v02-editor-2d.png" width="49%" alt="0.2 · Painel de minérios"></a>
+  <a href="docs/imagens/v02-editor-3d.png"><img src="docs/imagens/v02-editor-3d.png" width="49%" alt="0.2 · Prévia isométrica"></a>
+  <br>
+  <a href="docs/imagens/editor-2d.png"><img src="docs/imagens/editor-2d.png" width="49%" alt="0.3 · Edição de rios"></a>
+  <a href="docs/imagens/editor-3d.png"><img src="docs/imagens/editor-3d.png" width="49%" alt="0.3 · Vista isométrica de Nascentes"></a>
+  <br>
+  <a href="docs/imagens/v04-varzea-2d.png"><img src="docs/imagens/v04-varzea-2d.png" width="49%" alt="0.4 · Projeto Várzea"></a>
+  <a href="docs/imagens/v05-veredas-3d.png"><img src="docs/imagens/v05-veredas-3d.png" width="49%" alt="0.5 · Projeto Veredas em 3D"></a>
+</p>
+
+</details>
+
 ## Recursos
 
 Com o **Vertente**, você pode partir de uma seed ou começar com um mapa em branco. Desenhe o curso de um rio, ajuste as margens e escolha a vegetação. Alterne entre 2D e 3D para conferir o relevo antes de exportar o mundo em NBT/Anvil.
