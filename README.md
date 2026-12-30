@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="#galeria">Galeria</a> &nbsp; · &nbsp;
   <a href="#instalação">Instalação</a> &nbsp; · &nbsp;
   <a href="src/Manual.md">Manual</a> &nbsp; · &nbsp;
   <a href="#como-o-vertente-gera-um-mundo">Como funciona</a> &nbsp; · &nbsp;
@@ -20,12 +21,15 @@
   <a href="ROADMAP.md">Roadmap</a>
 </p>
 
+## Galeria
+
 <p align="center">
-  <a href="docs/imagens/v07-shaders-bosque.png"><img src="docs/imagens/v07-shaders-bosque.png" width="49.5%" alt="Bosque de bétulas à beira da água"></a>
-  <a href="docs/imagens/v07-shaders-lago.png"><img src="docs/imagens/v07-shaders-lago.png" width="49.5%" alt="Vista aérea do lago cercado por floresta na neblina"></a>
+  <a href="docs/imagens/v07-shaders-bosque.png"><img src="docs/imagens/v07-shaders-bosque.png" width="49%" alt="Bosque de bétulas à beira da água"></a>
+  <a href="docs/imagens/v07-shaders-ilhas.webp"><img src="docs/imagens/v07-shaders-ilhas.webp" width="49%" alt="Vista aérea de ilhas com faixas de areia sob a neblina"></a>
+  <br>
+  <a href="docs/imagens/v07-shaders-riacho.webp"><img src="docs/imagens/v07-shaders-riacho.webp" width="49%" alt="Luz refletida no riacho entre as árvores"></a>
+  <a href="docs/imagens/v07-shaders-lago.png"><img src="docs/imagens/v07-shaders-lago.webp" width="49%" alt="Vista aérea do lago cercado por floresta na neblina"></a>
 </p>
-
-
 
 ## Recursos
 
